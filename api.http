@@ -1,0 +1,59 @@
+# 隅存 API · 可直接放进 VS Code REST Client 或 curl 手动跑
+# 启动服务见 README「本地开发」
+
+### 健康检查
+GET http://127.0.0.1:3000/healthz
+
+### 建客户（手机号重复会返回同一个 id，幂等）
+POST http://127.0.0.1:3000/api/customers
+Content-Type: application/json
+
+{"name":"张三","phone":"13900000001"}
+
+### 建物品（customer_id 用上面返回的 id）
+POST http://127.0.0.1:3000/api/items
+Content-Type: application/json
+
+{
+  "customer_id": "2f50832f-5452-41dc-901f-fb31d711f89c",
+  "category": "guqin",
+  "tier": "climate",
+  "title": "蕉叶式古琴，2019，XX 制",
+  "declared_value_cents": 2000000
+}
+
+### 揽收 created → picked（需 2 份证据：整体照 + 客户签字）
+POST http://127.0.0.1:3000/api/items/{ITEM_ID}/transitions
+Content-Type: application/json
+
+{
+  "to_state": "picked",
+  "type": "pickup",
+  "operator": "乔鹏军",
+  "expected_from_state": "created",
+  "evidence": [
+    {"type":"photo","sha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","file_key":"ev/01.jpg","note":"取走前整体照"},
+    {"type":"signature","sha256":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","note":"客户签字"}
+  ]
+}
+
+### 入库 picked → in_hot（to_location_id 用库里已有的货位）
+POST http://127.0.0.1:3000/api/items/{ITEM_ID}/transitions
+Content-Type: application/json
+
+{
+  "to_state": "in_hot",
+  "type": "inbound",
+  "operator": "仓管张某",
+  "to_location_id": "e560f195-30c2-48d9-b96d-2c290d18caf2",
+  "expected_from_state": "picked",
+  "evidence": [
+    {"type":"photo","sha256":"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc","file_key":"ev/02.jpg","note":"上架照 A03"}
+  ]
+}
+
+### 验证哈希链 —— 客户可以当场看着算一遍
+GET http://127.0.0.1:3000/api/items/{ITEM_ID}/chain
+
+### 查物品
+GET http://127.0.0.1:3000/api/items/{ITEM_ID}

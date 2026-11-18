@@ -16,15 +16,15 @@
 **代码一行没写，这是有意的。** 因为这个项目最可能的死法不是技术做不出来，是写完两个月发现没人付钱。
 
 ```
-阶段 0  落地页上线 + 发 5 个群           ← 现在在这
+阶段 0  落地页上线 + 发 5 个群
 阶段 1  手工跑 3 单（手机拍照 + 表格 + 手写收据）
-阶段 2  Rust 后端 + 小程序
+阶段 2  后端 API + 小程序              ← 后端骨架已跑通，小程序未做
 阶段 3  恒温位、B 端客户（琴行/画廊）
 ```
 
-已提前做掉的一小块：**数据库 schema 和状态机**（`migrations/` + `src/state.rs`）。
-它不依赖客户，也不依赖服务器，定错了后面全要重写，所以先定死。
-**但接口、页面、部署一行都没有——那些等真实客户。**
+已做掉：**数据库 schema + 状态机 + 可运行的后端 API**（`migrations/` + `src/`，端到端测过）。
+它们不依赖客户，定错了后面全要重写，所以先定死。
+**但小程序、部署还没有，落地页也还没发出去——获客一步没动。**
 
 ---
 
@@ -50,7 +50,7 @@
 
 ---
 
-## 技术（阶段 2 才动）
+## 技术（后端骨架已跑通）
 
 - **Rust（axum）+ Postgres**，四张表：`item` / `batch` / `movement` / `evidence`
 - 物品是一等公民，一物一码永不合并。订单只是它某段时间的挂载。
@@ -75,8 +75,26 @@
 createdb yucun_dev
 psql -d yucun_dev -f migrations/0001_init.sql
 psql -d yucun_dev -f scripts/smoke.sql    # 跑一遍规矩：2 条正常流转 + 5 条负例 + 篡改演示
-cargo test                                # 10 个测试，含 SQL ↔ Rust 转移表对齐
+cargo test                                # 13 个测试，含 SQL ↔ Rust 转移表对齐
+
+# 启动 API（连不上库也会起，healthz 显示 db:false）
+DATABASE_URL=postgres://yucun@127.0.0.1:55432/yucun_dev cargo run
+curl http://127.0.0.1:3000/healthz
 ```
+
+`api.http` 是一份可直接用的请求样例（VS Code 装 REST Client 插件即可点着跑），
+覆盖建客户 → 建物品 → 揽收 → 入库 → 验证哈希链的完整链路。
+
+**端到端已验证通过的四条拒绝路径**（这些不是单元测试，是真的发 HTTP 请求测出来的）：
+
+| 场景 | 返回 |
+|---|---|
+| 非法转移 in_hot → returned | 409 `非法状态转移：in_hot → returned`（Rust 挡） |
+| 乐观锁：声称的当前状态不对 | 409 `状态已被他人改动：你以为在…实际在…` |
+| 证据不足（transferring 需 2 份，只给 1 份） | 409 `进入 transferring 至少需要 2 份证据`（**数据库 COMMIT 时挡**） |
+| 手机号重复 | 幂等返回原客户 id，不重复建 |
+
+失败的请求不留脏数据：三次失败后物品仍是 in_hot、流转单仍是 2 条。
 
 > 如果 `psql` 报 `could not load library ... plpgsql.dylib: Symbol not found`，
 > 是 brew 升级过 Postgres 但服务没重启，`brew services restart postgresql@17` 即可。
@@ -90,7 +108,9 @@ web/         对外落地页（第一个要上线的东西）
 docs/        价目表 pricing.html · 品牌文案 brand.html · MVP 规格 mvp.html
 migrations/  0001_init.sql —— 四张表、状态机、哈希链、三条铁律
 scripts/     smoke.sql —— 把规矩跑一遍，证明拦得住
-src/         state.rs 状态机（零依赖）· lib.rs
+src/         state.rs 状态机 · api.rs 路由与事务 · db.rs · error.rs · models.rs · main.rs
+tests/       schema_matches.rs —— SQL ↔ Rust 状态机对齐测试
+api.http     可直接跑的 API 请求样例
 lean/        Spec.lean 形式化规约
 ```
 
@@ -98,11 +118,16 @@ lean/        Spec.lean 形式化规约
 
 ## 决定点
 
-两周后只看一个数：**私聊问价人数**。
+后端已经写完了，所以原来的卡口要改：**现在卡的是获客，不是代码**。
 
-- **≥ 5 人，且 ≥ 2 人问"怎么付钱"** → 开始写后端
+两周内只看一个数：**私聊问价人数**（落地页发进 5 个群 + 2 个平台）。
+
+- **≥ 5 人，且 ≥ 2 人问"怎么付钱"** → 接小程序，把 API 接上真实用户
 - **3–4 人** → 人对了，话没说到点上，改文案再来两周
 - **< 3 人** → 换品类（摄影器材、黑胶、手办），**不是换技术栈**
+
+注意：代码已经不是瓶颈了，这反而让这个决定更残酷——
+以前可以拿"我在写代码"当缓冲，现在没有这个借口，只剩"有没有人真的要"。
 
 ---
 

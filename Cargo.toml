@@ -7,9 +7,18 @@ description = "隅存 · 私人可信寄存：一物一码、只增不改的保�
 license = "MIT"
 publish = false
 
-# 阶段 1（现在）：只有领域模型，零依赖，为了能在任何机器上 `cargo test` 就跑。
-# 阶段 2 再加 axum / sqlx / sha2 —— 加依赖的时机是「第一次要连数据库」，
-# 不是「第一天想让它看起来像个后端」。
 [dependencies]
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "signal"] }
+axum = "0.8"
+sqlx = { version = "0.8", features = ["runtime-tokio", "postgres", "uuid", "chrono", "json", "macros"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+uuid = { version = "1", features = ["v4", "serde"] }
+chrono = { version = "0.4", features = ["serde"] }
+thiserror = "2"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 
 [dev-dependencies]
+tower = { version = "0.5", features = ["util"] }
+http-body-util = "0.1"
