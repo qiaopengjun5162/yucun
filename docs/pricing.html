@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>隅存 · 价目表与分档测算</title>
+<style>
+  :root{
+    --bg:#f6f5f1; --card:#ffffff; --ink:#1b1b19; --ink2:#3b3a35;
+    --muted:#75736b; --line:#e4e2d9; --line2:#d3d0c4;
+    --accent:#b0502a; --accent-soft:#fbf0e9;
+    --teal:#1f4b52; --teal-soft:#eaf1f2; --teal-line:#cfdcdd;
+    --good:#2c7a4b; --good-soft:#e8f3ec;
+    --bad:#ad3a3a; --bad-soft:#fbecec;
+    --warn:#9a6b16; --warn-soft:#fdf3e3;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    font-size:15px;line-height:1.78;-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:980px;margin:0 auto;padding:0 24px 96px;}
+  header{padding:60px 0 34px;border-bottom:1px solid var(--line);margin-bottom:44px;}
+  .kicker{font-size:12px;letter-spacing:.18em;color:var(--accent);font-weight:600;margin-bottom:14px;}
+  h1{font-size:32px;line-height:1.34;margin:0 0 16px;font-weight:700;letter-spacing:-.01em;}
+  .lede{font-size:16.5px;color:var(--ink2);max-width:720px;margin:0;}
+  .meta{margin-top:20px;font-size:13px;color:var(--muted);display:flex;gap:16px;flex-wrap:wrap;}
+  .meta span::before{content:"·";margin-right:8px;color:var(--line2);}
+  .meta span:first-child::before{content:"";margin:0;}
+  section{margin:0 0 50px;}
+  h2{font-size:14px;letter-spacing:.1em;color:var(--muted);font-weight:600;
+     margin:0 0 20px;padding-bottom:12px;border-bottom:1px solid var(--line);}
+  h3{font-size:17px;margin:28px 0 10px;font-weight:650;}
+  h3:first-child{margin-top:0;}
+  p{margin:0 0 13px;}
+
+  .pitch{background:var(--teal);color:#fff;border-radius:16px;padding:36px 40px;margin-bottom:22px;}
+  .pitch .q{font-size:12.5px;letter-spacing:.16em;color:#9fc3c8;margin-bottom:14px;}
+  .pitch .big{font-size:25px;line-height:1.5;font-weight:650;letter-spacing:-.01em;margin:0 0 16px;}
+  .pitch .sub{font-size:14.5px;color:#c8dcde;margin:0;line-height:1.75;}
+
+  .tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--card);}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:660px;}
+  th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top;}
+  th{font-size:11.5px;letter-spacing:.05em;color:var(--muted);font-weight:600;background:#fbfaf7;white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  td b{font-weight:650;}
+  tr.sum td{background:#fbfaf7;font-weight:650;}
+  tr.hl td{background:#fffdfb;}
+  .num{font-variant-numeric:tabular-nums;white-space:nowrap;}
+  .r{text-align:right;}
+  .tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:20px;font-weight:600;white-space:nowrap;}
+  .tag.g{background:var(--good-soft);color:var(--good);}
+  .tag.r{background:var(--bad-soft);color:var(--bad);}
+  .tag.a{background:var(--accent-soft);color:var(--accent);}
+  .tag.w{background:var(--warn-soft);color:var(--warn);}
+  .tag.n{background:#f1efe8;color:#5f5e5a;}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;
+       background:#f4f2ec;padding:1px 5px;border-radius:4px;color:#6b4423;}
+
+  .callout{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--accent);
+           border-radius:0 10px 10px 0;padding:16px 20px;font-size:13.5px;color:var(--ink2);margin:18px 0;}
+  .callout b{color:var(--ink);}
+  .callout.warn{border-left-color:var(--warn);background:var(--warn-soft);}
+  .callout.bad{border-left-color:var(--bad);background:var(--bad-soft);}
+  .callout.good{border-left-color:var(--good);background:var(--good-soft);}
+
+  .kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:22px 0;}
+  .kbox{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 22px;}
+  .kbox .lb{font-size:11.5px;letter-spacing:.08em;color:var(--muted);margin-bottom:8px;}
+  .kbox .v{font-size:30px;font-weight:700;letter-spacing:-.02em;line-height:1.1;font-variant-numeric:tabular-nums;}
+  .kbox .s{font-size:12.5px;color:var(--muted);margin-top:8px;line-height:1.6;}
+  .kbox.hi{border-color:var(--accent);background:#fffdfb;}
+  .kbox.hi .v{color:var(--accent);}
+
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  @media(max-width:760px){.two{grid-template-columns:1fr;}}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 24px;}
+  .panel .h{font-weight:650;font-size:14.5px;margin-bottom:12px;}
+  .panel ul{margin:0;padding-left:18px;font-size:13.5px;color:var(--ink2);}
+  .panel li{margin-bottom:8px;}
+  .panel li:last-child{margin-bottom:0;}
+
+  /* 价目表专用 */
+  .price-sheet{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;}
+  .ps-head{background:var(--teal);color:#fff;padding:22px 28px;}
+  .ps-head .t{font-size:18px;font-weight:650;letter-spacing:.02em;}
+  .ps-head .s{font-size:12.5px;color:#b4cfd2;margin-top:4px;}
+  .ps-body{padding:8px 28px 24px;}
+  .ps-sec{padding-top:20px;}
+  .ps-sec .sh{font-size:12px;letter-spacing:.1em;color:var(--accent);font-weight:700;margin-bottom:10px;}
+  .pline{display:flex;justify-content:space-between;align-items:baseline;gap:16px;
+         padding:9px 0;border-bottom:1px dashed var(--line);font-size:13.5px;}
+  .pline:last-child{border-bottom:none;}
+  .pline .n{color:var(--ink);}
+  .pline .n small{display:block;font-size:12px;color:var(--muted);margin-top:1px;line-height:1.5;}
+  .pline .p{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:650;color:var(--ink);}
+  .pline .p small{font-weight:400;color:var(--muted);font-size:11.5px;}
+  .ps-note{margin-top:18px;padding-top:14px;border-top:1px solid var(--line);
+           font-size:12.5px;color:var(--muted);line-height:1.7;}
+
+  .tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:22px 0;}
+  @media(max-width:820px){.tiers{grid-template-columns:1fr;}}
+  .tier{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px 20px;}
+  .tier.pick{border:2px solid var(--accent);background:#fffdfb;}
+  .tier .tn{font-size:13px;color:var(--muted);margin-bottom:6px;}
+  .tier .tp{font-size:27px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;}
+  .tier .tp small{font-size:12.5px;font-weight:400;color:var(--muted);}
+  .tier .td{font-size:12.5px;color:var(--ink2);margin-top:10px;line-height:1.65;}
+  .tier .badge{display:inline-block;font-size:10.5px;letter-spacing:.06em;background:var(--accent);color:#fff;
+               padding:2px 8px;border-radius:20px;font-weight:600;margin-bottom:8px;}
+
+  .stat{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px;}
+  .stat .s{font-size:11.5px;background:#f4f2ec;color:#5f5e5a;padding:2px 8px;border-radius:5px;
+           font-variant-numeric:tabular-nums;}
+
+  .disclaimer{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--accent);
+              border-radius:0 10px 10px 0;padding:16px 20px;font-size:12.5px;color:var(--ink2);margin-top:18px;}
+  ol.steps{padding-left:20px;font-size:13.5px;color:var(--ink2);}
+  ol.steps li{margin-bottom:10px;}
+  ol.steps li b{color:var(--ink);}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="kicker">隅存 · 价目表与分档测算</div>
+  <h1>价格表可以直接用。<br>但你的保本算法少算了一件事。</h1>
+  <p class="lede">你说 25 个用户打平 2000 元——这个数字惊人地接近真实的，但它成立的隐含前提，恰好是最不赚钱的那种收法。另外，三档里你把最高端放在了恒温版，按每平方米算，赚钱最多的其实是隐私版。</p>
+  <div class="meta">
+    <span>2026-11-18</span>
+    <span>价目表 v1</span>
+    <span>基于自租 40㎡ 口径</span>
+  </div>
+</header>
+
+<section>
+  <div class="pitch">
+    <div class="q">先给结论</div>
+    <p class="big">16 个客户保本，还是 25 个，<br>差别只在你把揽收费放在哪。</p>
+    <p class="sub">同样的服务、同样的总价，把上门揽收打进月费（保本 25 个），与单独按次收（保本 16 个），差 9 个客户——差不多是半年的获客量。定价的动作不是「定多少钱」，是「把哪一项拆出来单独收」。</p>
+  </div>
+</section>
+
+<section>
+  <h2>一 · 先修三个数</h2>
+
+  <h3>1「每单每月净赚 80 元」这个数，只在一种模式下成立</h3>
+  <p>你写的是「每单净赚 80，2000 固定成本 / 80 = 25 个用户」。80 这个数介于两个真实值之间，而这两个值对应完全不同的模式：</p>
+
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr><th>模式</th><th class="r">单客月净贡献</th><th class="r">保本客户数</th><th>为什么</th></tr></thead>
+    <tbody>
+      <tr><td>挂靠别人的仓（按件 100/月）</td><td class="r num">28 元</td><td class="r num"><span class="tag r">72 个</span></td><td>仓储费吃掉售价的 78%，利润还没运输亏损多</td></tr>
+      <tr><td>自租 40㎡ · 揽收打进月费</td><td class="r num">75 元</td><td class="r num">27 个</td><td>≈ 你算的 25 个，差在固定成本口径</td></tr>
+      <tr class="hl"><td>自租 40㎡ · 揽收单独收</td><td class="r num"><b>117 元</b></td><td class="r num"><b>16 个</b></td><td>低频率客户不再补贴高频率客户</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="callout warn">
+    <b>所以「25 个用户打平」这句话，隐含前提是挂靠还是自租？</b>这两个模式差 2.6 倍。你写的是「轻资产、不租仓」，但算的是自租的账。如果真按挂靠走，第一年要有 72 个客户才不亏现金——而古琴圈你三个月能触达的可能就几十人。这是全套方案里最容易翻车的一处。
+  </div>
+
+  <h3>2「空仓成本由仓方承担」——不成立</h3>
+  <p>这是全套方案里我最想让你改的一句。仓储方的报价有两种，你只能拿到前者：</p>
+
+  <div class="two">
+    <div class="panel">
+      <div class="h">按实际使用结算（你想要的）</div>
+      <ul>
+        <li>你放了 12 件，就付 12 件的钱</li>
+        <li>空仓风险在仓方</li>
+        <li><b>单价通常上浮 40–80%</b>，而且要求最低消费</li>
+        <li>小体量（每月 10 来件）谈不到这个条件</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <div class="h">按面积/按件月付（你实际会拿到的）</div>
+      <ul>
+        <li>包下一块 40㎡，空不空都付</li>
+        <li>空仓风险在你</li>
+        <li>单价低，但要求 1 年起签</li>
+        <li><b>这就是传统迷你仓的死法，你并没有绕开它</b></li>
+      </ul>
+    </div>
+  </div>
+
+  <p style="margin-top:16px">轻资产真正帮你避开的，不是空仓风险，而是<b>装修和消防的一次性投入</b>（那 3.5 万）。这个区别很重要：前者是每月流血，后者是一次性失血。别把两件事说成一件事，否则你会低估第一年的现金压力。</p>
+
+  <h3>3 最高端那一档，放错了</h3>
+  <p>你把恒温藏品版当最高毛利款。按单价看没错，按面积算不是：</p>
+
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr><th>档位</th><th class="r">月费</th><th class="r">占位</th><th class="r">变动成本</th><th class="r">单件净贡献</th><th class="r">每㎡净贡献</th></tr></thead>
+    <tbody>
+      <tr><td>标准版</td><td class="r num">129</td><td class="r num">1.2㎡</td><td class="r num">11</td><td class="r num">118</td><td class="r num">98</td></tr>
+      <tr class="hl"><td><b>隐私托管版</b></td><td class="r num">165</td><td class="r num">1.2㎡</td><td class="r num">12</td><td class="r num">153</td><td class="r num"><b>128</b></td></tr>
+      <tr><td>恒温藏品版</td><td class="r num">299</td><td class="r num">2.0㎡</td><td class="r num">66</td><td class="r num">233</td><td class="r num">117</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p style="margin-top:14px"><b>隐私版每平方米比恒温版多赚 10%，而且改造投入是零。</b>恒温版要买除湿加湿联动设备、要付每月 40 元电费、要每月巡检，单价虽高，全被面积和电费吃掉了。</p>
+
+  <p>那恒温版还要不要做？要。但它的定位不是利润中心，是<b>入场券</b>——没有恒温，古琴这个品类你根本接不了；有了它，你才有资格坐在琴友群里说话。把它当营销资产，别当现金牛。真正该主推的是隐私版：不加面积、不加设备、纯溢价。</p>
+</section>
+
+<section>
+  <h2>二 · 价目表（对外版，可直接发）</h2>
+
+  <div class="price-sheet">
+    <div class="ps-head">
+      <div class="t">隅存 · 寄存价目</div>
+      <div class="s">2㎡ 标准位 ｜ 年付享 83 折 ｜ 含基础保险 5 万</div>
+    </div>
+    <div class="ps-body">
+
+      <div class="ps-sec">
+        <div class="sh">一 · 存储（按月或按年）</div>
+        <div class="pline">
+          <div class="n">标准位<small>仓库开箱核验，全程拍照留档，加密存储，你可随时查看自己的档案</small></div>
+          <div class="p">129 <small>元/月 · 年付 1,290</small></div>
+        </div>
+        <div class="pline">
+          <div class="n">隐私托管位<small>入库当面核验后即封箱，此后全流程只用封条号标识，系统不登记物品明细；明细密钥在你手机里，我们系统里只有密文</small></div>
+          <div class="p">165 <small>元/月 · 年付 1,650</small></div>
+        </div>
+        <div class="pline">
+          <div class="n">恒温藏品位<small>20±2℃、湿度 45–55% 联动控制，每月巡检并出具状态报告，竖立存放不叠压</small></div>
+          <div class="p">299 <small>元/月 · 年付 2,990</small></div>
+        </div>
+      </div>
+
+      <div class="ps-sec">
+        <div class="sh">二 · 上门与运输（按次，与存储分开）</div>
+        <div class="pline">
+          <div class="n">上门揽收<small>3 件以内同价，含现场验视、专业打包、封条封装</small></div>
+          <div class="p">199 <small>元/次</small></div>
+        </div>
+        <div class="pline">
+          <div class="n">仓间调拨<small>热仓 ↔ 冷仓，普通时效 5–7 天</small></div>
+          <div class="p">299 <small>元/次</small></div>
+        </div>
+        <div class="pline">
+          <div class="n">归还上门<small>年付客户每年含 1 次</small></div>
+          <div class="p">199 <small>元/次</small></div>
+        </div>
+      </div>
+
+      <div class="ps-sec">
+        <div class="sh">三 · 可选增值</div>
+        <div class="pline">
+          <div class="n">专业打包<small>乐器、瓷器、单反等易碎高值件，双层缓冲木箱</small></div>
+          <div class="p">260 <small>元/件 · 一次性</small></div>
+        </div>
+        <div class="pline">
+          <div class="n">保额升级<small>基础 5 万以外，按申报价值加保</small></div>
+          <div class="p">0.8 <small>%/年 · 按保额</small></div>
+        </div>
+        <div class="pline">
+          <div class="n">取证报告<small>出纠纷时出具带时间戳的完整证据包，含入库照片、封条记录、温湿度曲线</small></div>
+          <div class="p">99 <small>元/次</small></div>
+        </div>
+        <div class="pline">
+          <div class="n">加急调拨<small>5–7 天缩至 48 小时</small></div>
+          <div class="p">+200 <small>元/次</small></div>
+        </div>
+      </div>
+
+      <div class="ps-sec">
+        <div class="sh">四 · 不包含（写在价格旁边，不藏）</div>
+        <div class="pline">
+          <div class="n">违禁品、易燃易爆、活物、食品、证件原件</div>
+          <div class="p" style="font-weight:400;color:var(--bad)">不接收</div>
+        </div>
+        <div class="pline">
+          <div class="n">无电梯且 4 层以上搬运</div>
+          <div class="p" style="font-weight:400;color:var(--muted)">另计 50 元/件</div>
+        </div>
+        <div class="pline">
+          <div class="n">逾期 30 天未续费</div>
+          <div class="p" style="font-weight:400;color:var(--muted)">按 8 元/天计</div>
+        </div>
+      </div>
+
+      <div class="ps-note">
+        年付折扣的作用是现金流，不是促销——30 个年付客户一次性到账 3.87 万，正好覆盖改造投入。但这笔钱是预收款，必须单账户按月划转，否则第二个月交不起房租。
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>三 · 三档在 40㎡ 里的真实表现</h2>
+
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr><th>指标</th><th class="r">全标准版</th><th class="r">全隐私版</th><th class="r">全恒温版</th><th class="r">现实混合</th></tr></thead>
+    <tbody>
+      <tr><td>容量（件）</td><td class="r num">33</td><td class="r num">33</td><td class="r num">20</td><td class="r num">24</td></tr>
+      <tr><td>满租月收入</td><td class="r num">4,257</td><td class="r num">5,445</td><td class="r num">5,980</td><td class="r num">4,626</td></tr>
+      <tr><td>满租月净贡献</td><td class="r num">3,894</td><td class="r num">5,049</td><td class="r num">4,660</td><td class="r num">3,867</td></tr>
+      <tr><td>月固定成本</td><td class="r num">1,860</td><td class="r num">1,860</td><td class="r num">1,860</td><td class="r num">1,860</td></tr>
+      <tr class="sum"><td>满租月利润</td><td class="r num">2,034</td><td class="r num"><b>3,189</b></td><td class="r num">2,800</td><td class="r num">2,007</td></tr>
+      <tr class="hl"><td><b>保本件数</b></td><td class="r num"><b>16</b></td><td class="r num"><b>13</b></td><td class="r num"><b>8</b></td><td class="r num"><b>12</b></td></tr>
+      <tr class="hl"><td><b>保本出租率</b></td><td class="r num">48%</td><td class="r num"><span class="tag g">37%</span></td><td class="r num"><span class="tag g">40%</span></td><td class="r num">50%</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p style="margin-top:14px">混合档按 15 个标准位 + 9 个恒温位估算（占 36㎡，余 4㎡ 做过道）。</p>
+
+  <div class="callout warn">
+    <b>注意混合档那个 50%——它比全标准版还差。</b>这不是算错了，是这门生意的一个真实规律：<b>恒温位吃掉的面积，会把你本来能卖的件数抽走。</b>15 个标准位 + 9 个恒温位看起来「既接普通客户又接琴友」，实际总容量从 33 件掉到 24 件，满租利润 2,007 还不如全标准版的 2,034。<br><br>
+    所以混合的意义不在提高利润，在<b>降低单一品类的风险</b>：全恒温版一旦琴友没来，20 个位子空 19 个；混合至少还有标准客户兜底。但如果你打算混合，标准位要按<b>剩余面积</b>配，不要按「一半一半」——先定恒温位数量，剩下的全给标准位。
+  </div>
+
+  <div class="kpi">
+    <div class="kbox hi">
+      <div class="lb">现实第一年的位置</div>
+      <div class="v">12 件</div>
+      <div class="s">6 标准 + 4 恒温 + 2 隐私，月净贡献约 1,946，刚过固定成本 86 元</div>
+    </div>
+    <div class="kbox">
+      <div class="lb">从 12 件到 33 件</div>
+      <div class="v">21 件</div>
+      <div class="s">这段距离决定这门生意是「覆盖成本」还是「能发工资」，通常要走 12–18 个月</div>
+    </div>
+  </div>
+
+  <div class="callout">
+    <b>一个容易被忽略的算术：</b>全隐私版满租月利润 3,189，比全标准版多 1,155 元，而你为此付出的额外成本是——一根两毛钱的封条、一份保密协议、一个加密上传功能。这套东西开发一次，之后每单边际成本接近零。<b>这就是为什么它是唯一值得你花力气去卖的一档。</b>
+  </div>
+</section>
+
+<section>
+  <h2>四 · 四条定价规则</h2>
+
+  <ol class="steps">
+    <li><b>揽收和调拨永不打包进月费。</b>这是保本线 25 → 16 的全部来源。客户会觉得「月费便宜、用一次付一次」更清楚，实际上对你也更有利——因为按次收费，用得少的人不占便宜，用得多的人自己承担成本。</li>
+    <li><b>年付只绑在隐私版和恒温版上，标准版不做年付折扣。</b>原因不是价格，是筛选：愿意预付一年的人，才是真正「东西要放很久」的人，也正是隐私和恒温的真实客户。标准版月付、随存随取，服务的是过渡需求，不该用折扣把他们锁成年付。</li>
+    <li><b>涨价只涨新客户，老客户原价保三年。</b>这个行业口碑传播极快，一次「老客户跟着涨价」会让你在琴友群里彻底失去信任。把这句话写进价目表底部，它比任何广告都有用。</li>
+    <li><b>每个附加费都要能被客户算明白。</b>「取证报告 99 元」听起来像乱收费，写成「出纠纷时出具带时间戳的完整证据包，含入库照片、封条记录、温湿度曲线」就变成一项服务。你要卖的是「说得清」，价格透明本身就是产品。</li>
+  </ol>
+</section>
+
+<section>
+  <h2>五 · 三句不能写进价目表的话</h2>
+
+  <div class="callout bad">
+    <b>1「仓库不开箱核验」——这句是违法的，而且写在价目表上比不写更危险。</b><br>
+    《反恐怖主义法》第二十条：物流运营单位须对运输、寄递物品进行安全检查或开封验视，客户拒绝的不得运输。你既做上门揽收又做跨城干线，这段就是标准物流运营。价目表里明码标价一个「不开箱」的套餐，等于把违法承诺印在宣传材料上——真出事时，这是认定「明知故犯」的直接证据。<br>
+    <b>正确写法就是我上面那条：</b>「入库当面核验后即封箱，此后全流程只用封条号标识，系统不登记物品明细」。<b>验了、合规了、但不记录</b>——法律要求的是查验，不是登记。
+  </div>
+
+  <div class="callout bad">
+    <b>2「ZKP 证明未存违禁品」——命题本身不成立。</b><br>
+    零知识证明保证「证明与声明一致」，不保证「声明与实物一致」。用户声明「书籍」、实际放一把刀，证明照样通过。这就是预言机问题：链上验证不了链下实物。用现成的 ZKP 服务也省不掉这个漏洞，因为洞不在工程里。<br>
+    <b>顺带一句：</b>你写的「IPFS 存密文 + 链上 gas 聚合省钱」，这两个都别做。IPFS 免费网关会清理，长期要自己 pin 或付 Filecoin，成本未必低于对象存储，而且客户丢密钥时你连自己那份证据也没了。用自有对象存储 + 客户端加密 + 时间戳，几百块一年。
+  </div>
+
+  <div class="callout bad">
+    <b>3「B 端 SaaS 是第二增长曲线」——它现在不是曲线，是幻想。</b><br>
+    这条我在前面算过：全国约 1280 家门店，全拿下一年六百万，头部品牌自己有系统，你只能卖腰部尾部。<br>
+    更关键的是顺序——<b>你连自己那 12 个客户都还没跑通，卖不了 SaaS。</b>SaaS 的卖点是「我这样干成了，你也照做」，而你手上还没有那个「成了」。它是第三年的事，而且是 C 端跑通之后的自然溢出，不是提前规划的第二条腿。<br>
+    <b>现阶段唯一该做的第二件事，是 B 端客户（琴行、画廊、拍卖行），不是 B 端软件。</b>一个琴行一次来 30 件，运输成本摊到每件 5–10 元，谈一次等于 30 个个人客户。
+  </div>
+</section>
+
+<section>
+  <h2>六 · 上线顺序：先只卖两档</h2>
+
+  <div class="two">
+    <div class="panel">
+      <div class="h">第 1–6 个月：只卖标准版 + 隐私版</div>
+      <ul>
+        <li>恒温版先不对外报价，只在有人问「能不能存琴」时口头给价</li>
+        <li>理由：恒温设备投入是整笔钱里最大的一块，而在没有真实琴友付定金之前，你无法判断要几把位</li>
+        <li>隐私版从第一天就开卖——它零投入，且是这个品类唯一能说服人「值这个价」的理由</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <div class="h">第 6–12 个月：恒温版转正</div>
+      <ul>
+        <li>触发条件：<b>5 把琴以上的定金</b>，或者一个琴行的合作意向</li>
+        <li>设备只上联动除湿 + 加湿两件，不做恒温空调（贵且电费翻倍）</li>
+        <li>把恒温版做成「按把收费」而不是「按平米」——琴主不按平米思考</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="disclaimer">
+    <b>这份价目表的前提是自租 40㎡、月固定成本 1,860 元。</b>这三个数字（房租、改造、电费）只要你实地跑一趟就会变，变了之后整张表都要重算。所以现在不要把它当成定价决策，当成一份「谈判时的参照」——你带着它去问场地，问完回来改一遍，那才是你的真实价格。
+  </div>
+</section>
+
+</div>
+</body>
+</html>

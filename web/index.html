@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>隅存 · 你的东西，不用寄回老家</title>
+<meta name="description" content="给不买房、常换城市的人，一个能长期放下贵重私物的寄存空间。按月付费，上门取送，恒温防潮。古琴、乐器、藏书、换季衣物。">
+<style>
+  :root{
+    --paper:#faf8f3;
+    --ink:#1c1b18;
+    --ink2:#4a4842;
+    --muted:#837f74;
+    --line:#e3ded1;
+    --sett:#8a4b2a;
+    --sett-soft:#f6ece5;
+    --pine:#33473f;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--paper);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    font-size:16px;line-height:1.8;-webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:760px;margin:0 auto;padding:0 24px;}
+  .serif{font-family:"Songti SC","STSong","Source Han Serif SC",serif;}
+
+  /* hero */
+  header{padding:72px 0 56px;text-align:center;}
+  .brand{font-size:13px;letter-spacing:.4em;color:var(--muted);margin-bottom:44px;}
+  h1{font-size:38px;line-height:1.42;font-weight:600;letter-spacing:-.01em;margin-bottom:22px;}
+  @media(max-width:520px){h1{font-size:29px;}}
+  .lede{font-size:16.5px;color:var(--ink2);max-width:520px;margin:0 auto 34px;line-height:1.85;}
+  .cta{
+    display:inline-block;background:var(--sett);color:#fff;text-decoration:none;
+    padding:14px 38px;border-radius:3px;font-size:15.5px;letter-spacing:.04em;
+    border:none;cursor:pointer;font-family:inherit;
+  }
+  .cta:hover{background:#753e21;}
+  .cta-note{font-size:12.5px;color:var(--muted);margin-top:14px;}
+
+  .trust{display:flex;justify-content:center;gap:28px;flex-wrap:wrap;margin-top:48px;
+         padding-top:32px;border-top:1px solid var(--line);}
+  .trust span{font-size:13px;color:var(--ink2);}
+  .trust span::before{content:"";display:inline-block;width:5px;height:5px;
+    background:var(--sett);border-radius:50%;margin-right:8px;vertical-align:2px;}
+
+  /* section */
+  section{padding:56px 0;border-top:1px solid var(--line);}
+  .k{font-size:11.5px;letter-spacing:.28em;color:var(--sett);margin-bottom:20px;}
+  h2{font-size:24px;line-height:1.55;font-weight:600;margin-bottom:18px;letter-spacing:-.01em;}
+  @media(max-width:520px){h2{font-size:20px;}}
+  p{color:var(--ink2);margin-bottom:14px;}
+  p:last-child{margin-bottom:0;}
+
+  /* 处境 */
+  .scene p{font-size:16.5px;color:var(--ink);margin-bottom:20px;padding-left:18px;border-left:2px solid var(--line);}
+
+  /* price */
+  .plans{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:28px;}
+  @media(max-width:680px){.plans{grid-template-columns:1fr;}}
+  .plan{border:1px solid var(--line);border-radius:6px;padding:24px 20px;background:#fffdfa;}
+  .plan.pick{border:1.5px solid var(--sett);background:#fffbf7;}
+  .plan .n{font-size:13px;color:var(--muted);margin-bottom:10px;}
+  .plan .p{font-size:28px;font-weight:600;letter-spacing:-.02em;line-height:1.2;font-variant-numeric:tabular-nums;}
+  .plan .p small{font-size:12px;font-weight:400;color:var(--muted);}
+  .plan .y{font-size:12.5px;color:var(--muted);margin-top:6px;}
+  .plan .d{font-size:13px;color:var(--ink2);margin-top:14px;line-height:1.65;}
+  .badge{display:inline-block;font-size:10.5px;letter-spacing:.08em;background:var(--sett);
+         color:#fff;padding:2px 8px;border-radius:2px;margin-bottom:10px;}
+
+  /* steps */
+  .steps{margin-top:26px;counter-reset:s;}
+  .step{display:flex;gap:18px;padding:16px 0;border-bottom:1px dashed var(--line);}
+  .step:last-child{border-bottom:none;}
+  .step .num{
+    flex:0 0 26px;height:26px;border:1px solid var(--sett);color:var(--sett);
+    border-radius:50%;font-size:12.5px;display:flex;align-items:center;justify-content:center;
+    font-variant-numeric:tabular-nums;margin-top:3px;
+  }
+  .step .t{font-size:15px;color:var(--ink);margin-bottom:3px;}
+  .step .d{font-size:13.5px;color:var(--ink2);}
+
+  /* 反向 */
+  .no{background:#fffdfa;border:1px solid var(--line);border-radius:6px;padding:24px 26px;margin-top:22px;}
+  .no li{list-style:none;font-size:14px;color:var(--ink2);padding:9px 0 9px 22px;
+         position:relative;border-bottom:1px dashed var(--line);}
+  .no li:last-child{border-bottom:none;}
+  .no li::before{content:"—";position:absolute;left:0;color:var(--sett);}
+
+  /* faq */
+  details{border-bottom:1px solid var(--line);padding:16px 0;}
+  summary{font-size:15px;cursor:pointer;color:var(--ink);list-style:none;display:flex;justify-content:space-between;gap:16px;}
+  summary::-webkit-details-marker{display:none;}
+  summary::after{content:"+";color:var(--muted);font-size:16px;line-height:1;}
+  details[open] summary::after{content:"–";}
+  details p{font-size:14px;margin-top:12px;color:var(--ink2);}
+
+  /* 底部 */
+  footer{padding:64px 0 80px;text-align:center;border-top:1px solid var(--line);}
+  footer .big{font-size:23px;font-weight:600;margin-bottom:24px;line-height:1.6;}
+  @media(max-width:520px){footer .big{font-size:19px;}}
+  .fine{font-size:12px;color:var(--muted);margin-top:44px;line-height:2;}
+
+  /* 弹层 */
+  .sheet{position:fixed;inset:0;background:rgba(28,27,24,.5);display:none;
+         align-items:flex-end;justify-content:center;z-index:50;padding:0;}
+  @media(min-width:640px){.sheet{align-items:center;padding:24px;}}
+  .sheet.on{display:flex;}
+  .card{background:var(--paper);border-radius:10px 10px 0 0;padding:32px 28px 36px;
+        max-width:480px;width:100%;max-height:88vh;overflow:auto;}
+  @media(min-width:640px){.card{border-radius:10px;}}
+  .card h3{font-size:18px;font-weight:600;margin-bottom:6px;}
+  .card .sub{font-size:13px;color:var(--muted);margin-bottom:22px;}
+  .wxbox{background:#fff;border:1px solid var(--line);border-radius:6px;padding:16px 18px;margin-bottom:18px;}
+  .wxbox .lb{font-size:11.5px;color:var(--muted);letter-spacing:.1em;margin-bottom:6px;}
+  .wxbox .v{font-size:19px;font-weight:600;letter-spacing:.04em;font-variant-numeric:tabular-nums;}
+  .script{background:#fff;border:1px solid var(--line);border-radius:6px;padding:16px 18px;
+          font-size:13.5px;color:var(--ink2);line-height:1.85;margin-bottom:18px;white-space:pre-wrap;}
+  .btn2{width:100%;background:var(--sett);color:#fff;border:none;padding:13px;
+        border-radius:3px;font-size:14.5px;cursor:pointer;font-family:inherit;letter-spacing:.04em;}
+  .btn2:hover{background:#753e21;}
+  .close{margin-top:14px;text-align:center;font-size:13px;color:var(--muted);cursor:pointer;}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+<header>
+  <div class="brand">隅 存</div>
+  <h1 class="serif">你的东西，<br>不用寄回老家。</h1>
+  <p class="lede">
+    给不买房、常换城市的人，一个能长期放下贵重私物的空间。<br>
+    按月付费，上门取送，恒温防潮，全程留痕。
+  </p>
+  <button class="cta" onclick="openSheet()">预约上门看一看</button>
+  <div class="cta-note">首批 5 位，首月不收存储费</div>
+
+  <div class="trust">
+    <span>恒温恒湿</span>
+    <span>一物一码</span>
+    <span>上门揽收</span>
+    <span>基础保险 5 万</span>
+  </div>
+</header>
+
+<section class="scene">
+  <div class="k">写在这里的原因</div>
+  <p>换城市的时候，总有一些东西带不走，也舍不得扔。<br>一把琴，几箱书，一箱旧照片，还有那件只在冬天穿的大衣。</p>
+  <p>放老家，回去一趟要半天，<br>放朋友家，欠人情，还说不出什么时候拿。</p>
+  <p>所以你最后往往是丢掉、或者塞进床底。<br>床底会返潮，书会霉，琴会裂。</p>
+</section>
+
+<section>
+  <div class="k">怎么收费</div>
+  <h2>按件算，不按平米算。</h2>
+  <p>每个位置 2 平方米，能放下一把琴加两个箱子，或者六到八箱书。<br>价格含基础保险 5 万，含每月一次状态报告。</p>
+
+  <div class="plans">
+    <div class="plan">
+      <div class="n">标准位</div>
+      <div class="p">129 <small>元 / 月</small></div>
+      <div class="y">年付 1,290（省 258）</div>
+      <div class="d">换季衣物、书籍、杂物。<br>入库开箱核验，全程拍照留档。</div>
+    </div>
+    <div class="plan pick">
+      <div class="badge">多数人选这个</div>
+      <div class="n">隐私托管位</div>
+      <div class="p">165 <small>元 / 月</small></div>
+      <div class="y">年付 1,650（省 330）</div>
+      <div class="d">私人物品、手稿、收藏。<br>当面验视后即封箱，此后只用封条号标识，系统不登记物品明细。</div>
+    </div>
+    <div class="plan">
+      <div class="n">恒温藏品位</div>
+      <div class="p">299 <small>元 / 月</small></div>
+      <div class="y">年付 2,990（省 598）</div>
+      <div class="d">古琴、原声吉他、精密器材。<br>20±2℃，湿度 45–55%，竖立存放，每月巡检。</div>
+    </div>
+  </div>
+
+  <p style="margin-top:22px;font-size:13.5px;color:var(--muted);">
+    上门揽收 199 元（3 件以内同价，含打包与封条）· 仓间调拨 299 元 · 归还上门 199 元（年付含 1 次）<br>
+    运输费单独收，不藏进月费里。你用得少，就不用替别人付。
+  </p>
+</section>
+
+<section>
+  <div class="k">怎么运作</div>
+  <h2>四步，第一次要花掉你四十分钟。</h2>
+
+  <div class="steps">
+    <div class="step">
+      <div class="num">1</div>
+      <div>
+        <div class="t">说清楚要存什么</div>
+        <div class="d">微信上说一句就行：几件、什么东西、大概存多久。我们估个位子，报个价。</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="num">2</div>
+      <div>
+        <div class="t">上门验视、打包</div>
+        <div class="d">按规定当面开箱看一眼，确认没有违禁品。这一步必须有，也只看这一次。验完当场封箱、贴防拆封条，封条号写进系统。</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="num">3</div>
+      <div>
+        <div class="t">入库建档</div>
+        <div class="d">拍入库照片，生成这条记录的时间戳。此后的每一次移动，都有记录、有时间、有责任方。</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="num">4</div>
+      <div>
+        <div class="t">随时取回</div>
+        <div class="d">提前一天说，约时间送回。年付客户每年含一次免费归还。</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="k">我们不做什么</div>
+  <h2>先说不能做的，省得你白跑一趟。</h2>
+
+  <div class="no">
+    <ul>
+      <li>不能住人。这是仓库，不是房间 —— 国家标准明文禁止，我们也不打算打这个擦边。</li>
+      <li>不接违禁品、易燃易爆、活物、食品、证件原件。</li>
+      <li>不承诺"没人知道里面是什么"。验视是法定义务，我们必须看一次。我们能承诺的是：<b>只看一次，此后只看封条号，且每一次开箱都留痕。</b></li>
+      <li>不提供 24 小时实时视频。那既有隐私问题，也替代不了真正有用的东西 —— 每月一张带时间戳的快照，比直播更能说明问题。</li>
+      <li>不做代币，不做链上金融。这套系统服务的是"东西放得安心"，不是"资产能炒"。</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <div class="k">你可能想问</div>
+
+  <details>
+    <summary>能不能随时来取？</summary>
+    <p>能，但要约。我们不是 24 小时自助仓，取件提前一天说，第二天送到你手上。这一条会写进合同，不会到时候才告诉你"要等五天"。</p>
+  </details>
+
+  <details>
+    <summary>你们会不会翻我的东西？</summary>
+    <p>入库时当面看一次，这是法律要求的。看完封箱贴条，此后仓管、司机、我们自己，都只处理"CW-000137 号箱"这个编号，不碰内容。任何一次开箱必须两人在场、全程录像、旧封条作废留档。</p>
+    <p>封条能同时证明两件事：我们没看，我们没动。</p>
+  </details>
+
+  <details>
+    <summary>东西坏了怎么办？</summary>
+    <p>基础保险 5 万，可以按申报价值加保（0.8% / 年）。仓储期间由仓储责任险覆盖，运输途中由货运险覆盖 —— 这两段分开保，因为转运恰恰是最容易出事的一段。</p>
+    <p>出纠纷时，入库照片、封条记录、温湿度曲线可以直接出一份带时间戳的证据包。</p>
+  </details>
+
+  <details>
+    <summary>能存多久？</summary>
+    <p>一个月起，可以续到年。存满一年可以转长期位，价格更低，但取件要提前五天预约 —— 因为那时候东西已经调到成本更低的仓了。</p>
+  </details>
+
+  <details>
+    <summary>我的琴，凭什么放心交给你们？</summary>
+    <p>古琴怕的不是干，也不是湿，是变化太快。一天之内从 40% 跳到 70%，比长期稳定在 45% 更伤 —— 面板收缩、漆胎起翘、开裂都是这么来的。</p>
+    <p>所以恒温位是湿度联动控制，不是只放一台除湿机。入仓时松弦、记录原音高，竖立存放不叠压，每月巡检一次并给你一张状态报告。</p>
+  </details>
+</section>
+
+</div>
+
+<footer>
+  <div class="wrap">
+    <div class="serif big">东西有个地方放，<br>你就不用为了它留在原地。</div>
+    <button class="cta" onclick="openSheet()">预约上门看一看</button>
+    <div class="fine">
+      隅存 · 个人物品长期寄存<br>
+      服务上海及周边，仓在连云港 · 上门揽收范围以微信确认为准
+    </div>
+  </div>
+</footer>
+
+<div class="sheet" id="sheet" onclick="if(event.target===this)closeSheet()">
+  <div class="card">
+    <h3>加个微信，说一句就行</h3>
+    <div class="sub">不用填表，不用注册。第一句话直接说你要存什么。</div>
+
+    <div class="wxbox">
+      <div class="lb">微信号</div>
+      <div class="v">qpj_yucun</div>
+    </div>
+
+    <div class="lb" style="font-size:11.5px;color:var(--muted);letter-spacing:.1em;margin-bottom:8px;">第一句话可以这么发</div>
+    <div class="script" id="script">你好，我想存：古琴一把 + 4 箱书
+大概存：12 个月
+我在：上海徐汇
+方便的话想约个时间上门看看</div>
+
+    <button class="btn2" onclick="copyScript()" id="copyBtn">复制这段话</button>
+    <div class="close" onclick="closeSheet()">先看看，不急</div>
+  </div>
+</div>
+
+<script>
+function openSheet(){
+  document.getElementById('sheet').classList.add('on');
+  document.body.style.overflow='hidden';
+}
+function closeSheet(){
+  document.getElementById('sheet').classList.remove('on');
+  document.body.style.overflow='';
+}
+function copyScript(){
+  const t=document.getElementById('script').innerText;
+  const done=()=>{
+    const b=document.getElementById('copyBtn');
+    b.textContent='已复制，去微信粘贴';
+    setTimeout(()=>{b.textContent='复制这段话';},2200);
+  };
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(t).then(done).catch(fallback);
+  } else { fallback(); }
+  function fallback(){
+    const ta=document.createElement('textarea');
+    ta.value=t; ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select();
+    try{document.execCommand('copy');done();}catch(e){}
+    document.body.removeChild(ta);
+  }
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet();});
+</script>
+</body>
+</html>

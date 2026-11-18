@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>长物 · 品牌定位与古琴寄存运营标准</title>
+<style>
+  :root{
+    --bg:#f7f6f2; --card:#ffffff; --ink:#1c1b18; --ink2:#3c3b35;
+    --muted:#78766d; --line:#e5e2d8; --line2:#d4d1c4;
+    --accent:#a8542c; --accent-soft:#fbf1e9;
+    --ink-deep:#2d3b3a; --deep-soft:#eaf0ef;
+    --good:#2c7a4b; --good-soft:#e8f3ec;
+    --bad:#ad3a3a; --bad-soft:#fbecec;
+    --warn:#9a6b16; --warn-soft:#fdf3e3;
+    --shadow:0 1px 2px rgba(28,27,24,.04), 0 10px 30px -14px rgba(28,27,24,.14);
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    font-size:15px;line-height:1.8;-webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1000px;margin:0 auto;padding:0 24px 96px;}
+
+  header{padding:64px 0 36px;border-bottom:1px solid var(--line);margin-bottom:44px;}
+  .kicker{font-size:12px;letter-spacing:.2em;color:var(--accent);font-weight:600;margin-bottom:16px;}
+  h1{font-size:34px;line-height:1.3;margin:0 0 14px;font-weight:700;letter-spacing:-.01em;}
+  h1 .sub{display:block;font-size:16px;font-weight:400;color:var(--muted);margin-top:10px;letter-spacing:0;}
+  .meta{margin-top:22px;font-size:13px;color:var(--muted);display:flex;gap:16px;flex-wrap:wrap;}
+  .meta span::before{content:"·";margin-right:8px;color:var(--line2);}
+  .meta span:first-child::before{content:"";margin:0;}
+
+  section{margin:0 0 52px;}
+  h2{font-size:13px;letter-spacing:.14em;color:var(--muted);font-weight:600;
+     margin:0 0 22px;padding-bottom:12px;border-bottom:1px solid var(--line);}
+  h3{font-size:18px;margin:28px 0 10px;font-weight:650;}
+  h3:first-child{margin-top:0;}
+  p{margin:0 0 13px;}
+  .small{font-size:12.5px;color:var(--muted);}
+
+  /* ---------- 定位 ---------- */
+  .pos{
+    background:var(--ink-deep);color:#fff;border-radius:16px;padding:40px 42px;margin-bottom:16px;
+  }
+  .pos .lbl{font-size:12px;letter-spacing:.18em;color:#9db3b0;margin-bottom:14px;}
+  .pos .line{font-size:27px;line-height:1.55;font-weight:650;letter-spacing:-.01em;margin:0 0 20px;}
+  .pos .desc{font-size:14.5px;color:#c3d0ce;line-height:1.75;margin:0;}
+
+  .nonos{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:16px;}
+  .nono{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;}
+  .nono .x{font-size:11px;letter-spacing:.14em;color:var(--bad);font-weight:700;margin-bottom:6px;}
+  .nono .t{font-size:14px;font-weight:650;margin-bottom:5px;}
+  .nono p{font-size:13px;color:var(--muted);margin:0;line-height:1.65;}
+
+  /* ---------- 名字 ---------- */
+  .names{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;}
+  .name-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:24px 22px;}
+  .name-card.pick{border:1.5px solid var(--accent);}
+  .name-card .badge{font-size:10.5px;letter-spacing:.14em;color:var(--accent);
+    font-weight:700;margin-bottom:10px;height:14px;}
+  .name-card .n{font-size:26px;font-weight:650;letter-spacing:.02em;margin-bottom:8px;line-height:1.3;}
+  .name-card .tagline{font-size:12.5px;color:var(--accent);margin-bottom:10px;}
+  .name-card p{font-size:13px;color:var(--ink2);margin:0;line-height:1.7;}
+
+  /* ---------- 文案 ---------- */
+  .copy{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:30px 34px;box-shadow:var(--shadow);}
+  .copy .fmt{font-size:11px;letter-spacing:.14em;color:var(--muted);font-weight:600;
+    margin-bottom:18px;padding-bottom:12px;border-bottom:1px dashed var(--line2);}
+  .copy .title{font-size:20px;font-weight:700;line-height:1.5;margin:0 0 20px;}
+  .copy p{font-size:15px;line-height:1.95;color:var(--ink2);margin:0 0 15px;}
+  .copy p b{color:var(--ink);font-weight:650;}
+  .copy ul{margin:0 0 16px;padding-left:0;list-style:none;}
+  .copy li{font-size:14.5px;line-height:1.9;color:var(--ink2);padding-left:18px;position:relative;margin-bottom:5px;}
+  .copy li::before{content:"";position:absolute;left:4px;top:12px;width:4px;height:4px;
+    border-radius:50%;background:var(--line2);}
+  .copy .price{margin-top:22px;padding-top:20px;border-top:1px solid var(--line);
+    font-size:14.5px;color:var(--ink2);line-height:1.9;}
+  .copy .price b{font-size:17px;color:var(--ink);}
+
+  .short{background:#fbfaf7;border:1px solid var(--line);border-radius:10px;padding:20px 22px;margin-top:16px;}
+  .short .h{font-size:11px;letter-spacing:.14em;color:var(--muted);font-weight:600;margin-bottom:12px;}
+  .short pre{margin:0;font-family:inherit;font-size:14px;line-height:1.9;color:var(--ink2);white-space:pre-wrap;}
+
+  /* ---------- 为什么 ---------- */
+  .why3{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;}
+  .w{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 22px;}
+  .w .n{font-size:11px;letter-spacing:.16em;color:var(--accent);font-weight:700;margin-bottom:8px;}
+  .w .t{font-weight:650;font-size:14.5px;margin-bottom:8px;}
+  .w p{font-size:13px;color:var(--ink2);margin:0;line-height:1.7;}
+
+  /* ---------- 红线 ---------- */
+  .rules{display:flex;flex-direction:column;gap:0;}
+  .rule{display:grid;grid-template-columns:52px 1fr;gap:18px;padding:20px 0;border-bottom:1px solid var(--line);}
+  .rule:last-child{border-bottom:none;}
+  .rule .no{font-size:13px;font-weight:700;color:var(--accent);letter-spacing:.04em;padding-top:2px;}
+  .rule h4{margin:0 0 6px;font-size:15px;font-weight:650;}
+  .rule p{margin:0 0 8px;font-size:13.5px;color:var(--ink2);}
+  .rule .bad-line{font-size:12.5px;color:var(--bad);background:var(--bad-soft);
+    display:inline-block;padding:3px 10px;border-radius:6px;}
+
+  /* ---------- 表格 ---------- */
+  .tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--card);}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:620px;}
+  th,td{text-align:left;padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:top;}
+  th{font-size:11.5px;letter-spacing:.05em;color:var(--muted);font-weight:600;background:#fbfaf7;white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  td b{font-weight:650;}
+  .num{font-variant-numeric:tabular-nums;white-space:nowrap;}
+  .hl{background:var(--accent-soft);}
+  .tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:20px;font-weight:600;}
+  .tag.g{background:var(--good-soft);color:var(--good);}
+  .tag.r{background:var(--bad-soft);color:var(--bad);}
+
+  .callout{background:var(--deep-soft);border-radius:12px;padding:20px 24px;font-size:14px;color:var(--ink-deep);line-height:1.8;margin:18px 0;}
+  .callout b{font-weight:700;}
+
+  footer{border-top:1px solid var(--line);padding-top:22px;font-size:12.5px;color:var(--muted);line-height:1.9;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="kicker">品牌定位 · 面向古琴玩家的文案 · 运营硬标准</div>
+  <h1>长物
+    <span class="sub">给放不下的好东西，一个恒温的家</span>
+  </h1>
+  <div class="meta">
+    <span>2026-11-18</span>
+    <span>首发品类：古琴 / 吉他 / 摄影器材</span>
+    <span>首发城市：上海 ← 仓在连云港</span>
+  </div>
+</header>
+
+<section>
+  <h2>一 · 定位</h2>
+  <div class="pos">
+    <div class="lbl">一句话</div>
+    <p class="line">我们不租柜子，我们替你看管那些<br>搬家带不走、放床底会坏的东西。</p>
+    <p class="desc">按月或按年，上门收、送上门。东西放在恒温恒湿的仓里，每个月给你一张当天的照片和这个月的湿度曲线。你要用，提前五天说，我们送回来。</p>
+  </div>
+  <div class="nonos">
+    <div class="nono">
+      <div class="x">不是</div>
+      <div class="t">迷你仓</div>
+      <p>迷你仓卖立方米，客户比价。我们按"件"收费，客户比的是这把琴值多少。</p>
+    </div>
+    <div class="nono">
+      <div class="x">不是</div>
+      <div class="t">行李寄存</div>
+      <p>寄存是几小时到几天的事，按天计费。我们做的是几个月到几年，按月计费。</p>
+    </div>
+    <div class="nono">
+      <div class="x">不是</div>
+      <div class="t">快递托运</div>
+      <p>快递只负责运到，不负责之后一年怎么放。我们负责的是"放着的那段时间"。</p>
+    </div>
+  </div>
+  <p class="small" style="margin-top:16px;">客户画像一句话：<b>一年内会换城市、手里有几件"值钱但不能带走"的东西、且不愿意麻烦朋友的人。</b></p>
+</section>
+
+<section>
+  <h2>二 · 名字</h2>
+  <div class="names">
+    <div class="name-card pick">
+      <div class="badge">推荐</div>
+      <div class="n">长物</div>
+      <div class="tagline">长物仓 · 长物寄存</div>
+      <p>出自《长物志》——文震亨讲的那些"身外之物"。在文人语境里，"长物"是有品味的多余之物；同时又是"长存之物"的双关，正好对应长期存放。古琴圈吃这一套，且不会被误认成普通仓库。</p>
+    </div>
+    <div class="name-card">
+      <div class="badge">&nbsp;</div>
+      <div class="n">琴栖</div>
+      <div class="tagline">只做乐器时用</div>
+      <p>琴的栖息处。更精准、更温柔，但会把自己框死在乐器品类里。如果两年内只打算做琴，这个名字更好记。</p>
+    </div>
+    <div class="name-card">
+      <div class="badge">&nbsp;</div>
+      <div class="n">静置</div>
+      <div class="tagline">走现代感路线时用</div>
+      <p>双关：东西静静放着 / 让人静下来。适合面向更年轻的客群（摄影器材、手办、藏书），但对古琴圈来说少了一点分量。</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>三 · 文案（面向古琴玩家）</h2>
+
+  <div class="copy">
+    <div class="fmt">长文版 · 用于公众号 / 豆瓣 / 知乎</div>
+    <p class="title">古琴不能塞床底。真的。</p>
+
+    <p>每年都有人问我同一个问题：要去别的城市了，琴怎么办。</p>
+
+    <p>放老家，家里人会把它当柜子顶上的摆设，冬天暖气一开，等你想起来的时候漆面已经起了细纹。放朋友家，朋友不弹琴，连琴囊的系法都不知道，更别说松弦。带过去，租的房子朝北，回南天墙上能淌水。</p>
+
+    <p>这不是一个"有没有地方放"的问题，是<b>有没有人知道该怎么放</b>的问题。</p>
+
+    <p>下面这几条，可能你也不知道：</p>
+    <ul>
+      <li>湿度长期低于 40%，杉木面板会收缩，漆胎容易起翘、开裂</li>
+      <li>湿度长期高于 70%，弦会锈，绒扣会发霉</li>
+      <li>长期不弹要松弦，降半音到全音。一直绷着，几年下来张力就回不去了</li>
+      <li>不能平放压着，不能靠暖气片，不能进没有除湿的地下室</li>
+      <li>老杉木怕蛀虫，樟木和防虫片不能省</li>
+    </ul>
+
+    <p>所以我们做的事其实很简单：</p>
+
+    <p>一间恒温恒湿的仓，常年 50–55%；琴竖在专用琴架上，不叠不压；每个月给你发一张当天的照片，和这个月每天的湿度曲线；你要取，提前五天说，我们上门送到你手上。</p>
+
+    <p>仓在连云港，不在市区。因为市区租不起那么大的地方做恒温恒湿。<b>你付的钱里，一大半是电费。</b></p>
+
+    <div class="price">
+      一把琴 <b>300 元/月</b>，一年 3,000 元。<br>
+      含：恒温恒湿、每月状态报告、一次免费送还。<br>
+      不含：上门取件（首次免费）、超额保价。
+    </div>
+  </div>
+
+  <div class="short">
+    <div class="h">短版 · 小红书 / 朋友圈</div>
+    <pre>搬家去深圳，琴没带走。
+
+放老家怕暖气烤裂，放朋友家怕人家不会松弦，
+带过去又怕回南天。
+
+后来找了这个：恒温恒湿的仓，50–55%，
+琴竖着放不叠不压，每月发照片和湿度曲线。
+要弹了提前五天说，送上门。
+
+300 一个月。比修一次漆便宜。</pre>
+  </div>
+
+  <div class="short">
+    <div class="h">社群版 · 发在琴友群，字数更少</div>
+    <pre>问个事：有没有人换城市之后，琴没地方放的？
+
+我们做了个恒温恒湿的寄存仓（50–55%，竖放不压，
+按月发湿度曲线和照片），主要就是给这种情况用的。
+连云港的仓，上海能上门取送。
+
+不是广告，是想先找几个真实用户跑一遍流程，
+前五位免一年仓储费，只收物流。有需要的私我。</pre>
+  </div>
+</section>
+
+<section>
+  <h2>四 · 为什么这么写</h2>
+  <div class="why3">
+    <div class="w">
+      <div class="n">01</div>
+      <div class="t">不说"我们很专业"，说 40% 会开裂</div>
+      <p>专业感不能靠形容词。给一个对方不知道的具体数字，他自己会判断你懂不懂。这一条比十条"专业托管"都管用。</p>
+    </div>
+    <div class="w">
+      <div class="n">02</div>
+      <div class="t">不说"安全可靠"，说"竖放不叠不压"</div>
+      <p>信任来自可验证的细节。"安全可靠"是承诺，"竖着放、不叠"是做法。客户能想象出画面，才会信。</p>
+    </div>
+    <div class="w">
+      <div class="n">03</div>
+      <div class="t">价格直接写，还主动解释贵在哪</div>
+      <p>藏价格只会让人去猜、去比价。"一大半是电费"这句话反而建立了诚实感——这个品类里，敢解释成本的没几个。</p>
+    </div>
+  </div>
+  <p class="callout"><b>注意：</b>上面文案里的场景是通用处境描写，不是虚构客户见证。等你有了真实客户，再把真实案例（经本人同意）换进去——那才是最有说服力的部分，但绝不能编。</p>
+</section>
+
+<section>
+  <h2>五 · 乐器仓储的六条硬标准</h2>
+  <p>这部分是运营手册。任何一条做不到，第一批琴就会出事，而这个圈子一次翻车全圈知道。</p>
+  <div class="rules">
+    <div class="rule">
+      <div class="no">01</div>
+      <div>
+        <h4>湿度必须稳在 45–60%，波动比绝对值更要命</h4>
+        <p>古琴怕的不是"干"或"湿"，是<b>变化太快</b>。一天之内从 40% 跳到 70%，比长期稳定在 45% 更伤。所以要有工业除湿机 + 加湿器联动 + 至少两个监测点，数据留档。</p>
+        <div class="bad-line">红线：只装除湿机不装加湿器，北方冬天必出事</div>
+      </div>
+    </div>
+    <div class="rule">
+      <div class="no">02</div>
+      <div>
+        <h4>入仓前必须松弦，并记录原始音高</h4>
+        <p>长期存放不松弦，面板长期受压，张力会疲劳。标准做法是降半音到全音，并在入库单上写明"入库时已松弦至 X，取件时需重新调弦"。这一步不做，客户取琴时音不准会怪你。</p>
+        <div class="bad-line">红线：不松弦直接入仓，一年后音色变化算你的</div>
+      </div>
+    </div>
+    <div class="rule">
+      <div class="no">03</div>
+      <div>
+        <h4>竖放，用专用琴架，绝不叠放</h4>
+        <p>琴不能平放受压，不能侧靠墙（受力不均会变形）。每个琴位一个独立琴架，间距留够 30cm，取放不蹭到旁边的琴。</p>
+        <div class="bad-line">红线：为了省地方叠放或塞进窄格口</div>
+      </div>
+    </div>
+    <div class="rule">
+      <div class="no">04</div>
+      <div>
+        <h4>防虫要主动做，不是放两片樟脑</h4>
+        <p>老杉木是蛀虫的口粮。需要定期熏蒸或放置专用防虫剂，并且每季度检查一次琴腹内部。这件事必须写进巡检表，有记录。</p>
+        <div class="bad-line">红线：仓库有虫害史还接老琴</div>
+      </div>
+    </div>
+    <div class="rule">
+      <div class="no">05</div>
+      <div>
+        <h4>运输用琴囊 + 硬箱，双人抬，全程不脱手</h4>
+        <p>琴囊只是第一层，外面必须有硬质琴箱。上下车双人传递，不在车厢里和别的货混堆。长途运输前拍开箱视频，封箱贴一次性封条并记录封条编号。</p>
+        <div class="bad-line">红线：裸琴上车、单手提、和货物混装</div>
+      </div>
+    </div>
+    <div class="rule">
+      <div class="no">06</div>
+      <div>
+        <h4>入仓验收：拍照、量湿、写状态，三方确认</h4>
+        <p>入仓时拍 8 张照片（面板、底板、龙池、凤沼、岳山、雁足、漆面两处细节），记录当时温湿度，写明已有瑕疵（老琴几乎都有）。客户签字确认后，这份记录就是将来唯一能说清"本来就这样"的证据。</p>
+        <div class="bad-line">红线：不记录入仓前已有瑕疵，一年后全是纠纷</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>六 · 按件卖，为什么能改写账本</h2>
+  <p>前面算通用迷你仓，200㎡ 一年只能收 18 万，回本要十年。换成"按件、恒温恒湿、只做乐器"，同样的面积是另一个数。</p>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr><th>200㎡ 场地</th><th>通用迷你仓</th><th>乐器恒温仓</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>计价单位</td><td>立方米 / 格口</td><td><b>把（件）</b></td></tr>
+        <tr><td>容量</td><td class="num">45 个格口</td><td class="num">120 个琴位</td></tr>
+        <tr><td>单价</td><td class="num">340 元 / 格口</td><td class="num">300 元 / 把</td></tr>
+        <tr><td>满租月收入</td><td class="num">1.53 万</td><td class="num">3.6 万</td></tr>
+        <tr class="hl"><td><b>单位面积月产值</b></td><td class="num"><b>77 元/㎡</b></td><td class="num"><b>180 元/㎡</b></td></tr>
+        <tr><td>月固定成本</td><td class="num">8,500</td><td class="num">12,200（含除湿电费 4,000）</td></tr>
+        <tr><td>盈亏平衡出租率</td><td class="num">56%</td><td class="num"><b>34%</b></td></tr>
+        <tr><td>改造投入</td><td class="num">16 万</td><td class="num">13 万（恒温设备是新增，隔断省了）</td></tr>
+        <tr><td>出租率 50% 时</td><td class="num"><span class="tag r">亏损</span></td><td class="num"><span class="tag g">月毛利 5,800</span></td></tr>
+        <tr class="hl"><td><b>出租率 50% 回本</b></td><td class="num">—</td><td class="num"><b>约 22 个月</b></td></tr>
+        <tr class="hl"><td><b>出租率 75% 回本</b></td><td class="num"><span class="tag r">约 10 年</span></td><td class="num"><span class="tag g">约 9 个月</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p class="small" style="margin-top:14px;">差别不在定价技巧，在<b>品类选择</b>：一把两万块的琴只占 0.6 平方米，而一个存杂物的人占 4 平方米才付 340。同样一平米，装琴能装出三倍的收入。</p>
+
+  <p class="callout"><b>但这里有个前提要冷静看：</b>120 个琴位意味着 120 个真实客户。全国活跃琴人估摸在十万量级，上海及周边能触达到的可能就几千人，愿意付费寄存的是其中极小一撮。所以现实路径是——<b>先按 30–50 个琴位跑起来</b>。好处是"按件卖"把盈亏平衡点压到了 34%（通用仓要 56%），容错空间大得多：装到一半就有钱赚，装不满也不至于死。反过来也要知道，出租率从 50% 到 75%，回本从 22 个月缩到 9 个月——<b>这门生意的悬崖很陡，装得满和装不满是两个世界。</b></p>
+</section>
+
+<section>
+  <h2>七 · 接下来两周做什么</h2>
+  <p>不租仓、不写代码、不做设计。只做一件事：<b>确认有没有 5 个人愿意付钱。</b></p>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>时间</th><th>动作</th><th>花的钱</th></tr></thead>
+      <tbody>
+        <tr><td>第 1–3 天</td><td>把上面的社群版文案，发进 5 个古琴/民乐群和 2 个豆瓣小组</td><td class="num">0</td></tr>
+        <tr><td>第 4–7 天</td><td>只统计私聊问价人数。同时问 3 个琴馆老师：你们学生里有没有换城市的</td><td class="num">0</td></tr>
+        <tr><td>第 2 周</td><td>若有 5 人以上真有意向，租一处 20–30㎡ 小库房做临时仓（月租几百），手工接前 3 单，全程按六条硬标准执行</td><td class="num">约 2,000</td></tr>
+        <tr><td>第 2 周末</td><td>算真实单次成本：取件几小时、包装多少钱、电费多少、客户抱怨什么</td><td class="num">—</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="small" style="margin-top:14px;">3 周内私聊不足 5 人，说明这个人群比想象中薄，先停。超过 10 人且有人愿意付定金，才值得去谈正式场地。</p>
+</section>
+
+<footer>
+  本文配套：同目录 <b>index.html</b>（连云港市场调研与测算）、<b>product.html</b>（产品定义与技术架构）<br>
+  文中价格为估算值，正式定价前需核算电费、包装、物流的真实成本；文物级或高价值乐器（十万元以上）建议单独议价并另行投保。
+</footer>
+
+</div>
+</body>
+</html>
