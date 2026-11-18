@@ -10,6 +10,15 @@ Content-Type: application/json
 
 {"name":"张三","phone":"13900000001"}
 
+### 建货位（建仓 / 建货位，不用再手工写 SQL）
+POST http://127.0.0.1:3000/api/locations
+Content-Type: application/json
+
+{"code":"HOT-SH-01","kind":"warehouse","plan":"hot","vendor_name":"上海某仓","humidity_min_pct":40,"humidity_max_pct":65}
+
+### 列出全部货位
+GET http://127.0.0.1:3000/api/locations
+
 ### 建物品（customer_id 用上面返回的 id）
 POST http://127.0.0.1:3000/api/items
 Content-Type: application/json
@@ -55,5 +64,13 @@ Content-Type: application/json
 ### 验证哈希链 —— 客户可以当场看着算一遍
 GET http://127.0.0.1:3000/api/items/{ITEM_ID}/chain
 
+### 流转时间线 —— 客户看「我的东西经历过什么」：每次的状态、经手人、证据、哈希
+GET http://127.0.0.1:3000/api/items/{ITEM_ID}/timeline
+
 ### 查物品
 GET http://127.0.0.1:3000/api/items/{ITEM_ID}
+
+### 物品列表（可按 customer_id / state 筛选，不传则返回全部）
+GET http://127.0.0.1:3000/api/items
+GET http://127.0.0.1:3000/api/items?customer_id=2f50832f-5452-41dc-901f-fb31d711f89c
+GET http://127.0.0.1:3000/api/items?state=in_hot

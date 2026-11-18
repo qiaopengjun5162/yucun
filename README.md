@@ -13,7 +13,8 @@
 
 当前唯一目标——两周内拿到 5 个真实私聊、2 个问价意向上门。
 
-**代码一行没写，这是有意的。** 因为这个项目最可能的死法不是技术做不出来，是写完两个月发现没人付钱。
+技术骨架（数据库 + 后端）已经写好并跑通了，但**它不算「项目做成」**。
+这个项目最可能的死法不是技术做不出来，是没人付钱——所以代码写完后，全部注意力要回到获客上。
 
 ```
 阶段 0  落地页上线 + 发 5 个群
@@ -58,6 +59,16 @@
 - 存证 = 哈希链 + 可信时间戳，**不上链、不做 ZKP、不发代币**
 - `lean/Spec.lean`：7 条业务不变量，已编译通过（Lean 4.35，零 sorry，无 Mathlib 依赖）
 
+**11 个 HTTP 接口**（`api.http` 有全部样例）：
+
+| 类别 | 接口 |
+|---|---|
+| 客户 | `POST /api/customers`（手机号幂等） |
+| 货位 | `POST /api/locations`、`GET /api/locations` |
+| 物品 | `POST /api/items`、`GET /api/items`（可按客户/状态筛选）、`GET /api/items/{id}` |
+| 保管链 | `POST /api/items/{id}/transitions`（核心事务）、`GET /api/items/{id}/chain`、`GET /api/items/{id}/timeline` |
+| 系统 | `GET /healthz` |
+
 ### 规矩写在数据库里，不写在代码注释里
 
 `migrations/0001_init.sql` 里三条铁律由触发器强制，Rust 写错也会被拒：
@@ -75,15 +86,21 @@
 createdb yucun_dev
 psql -d yucun_dev -f migrations/0001_init.sql
 psql -d yucun_dev -f scripts/smoke.sql    # 跑一遍规矩：2 条正常流转 + 5 条负例 + 篡改演示
-cargo test                                # 13 个测试，含 SQL ↔ Rust 转移表对齐
+
+cargo test                                # 全部测试；无库时 e2e 自动跳过，离线也能全过
+# 连真实库跑端到端（会 drop/create 一个专用 yucun_e2e 库，不碰开发库）：
+DATABASE_URL=postgres://yucun@127.0.0.1:55432/yucun_dev cargo test --test e2e -- --nocapture
 
 # 启动 API（连不上库也会起，healthz 显示 db:false）
 DATABASE_URL=postgres://yucun@127.0.0.1:55432/yucun_dev cargo run
 curl http://127.0.0.1:3000/healthz
 ```
 
-`api.http` 是一份可直接用的请求样例（VS Code 装 REST Client 插件即可点着跑），
-覆盖建客户 → 建物品 → 揽收 → 入库 → 验证哈希链的完整链路。
+`tests/e2e.rs` 是一条命令就能跑的完整生命周期测试：建客户 → 建货位 → 建物品 →
+揽收 → 入库 → 调拨冷仓 → 申请取回 → 交还 → 验链 → 时间线 → 筛选 → 终态拒绝。
+它用 `tower::oneshot` 直接打路由，不起端口；数据库连不上就跳过，不阻塞离线开发。
+
+`api.http` 是一份可直接用的请求样例（VS Code 装 REST Client 插件即可点着跑），覆盖全部 11 个接口。
 
 **端到端已验证通过的四条拒绝路径**（这些不是单元测试，是真的发 HTTP 请求测出来的）：
 
@@ -109,7 +126,7 @@ docs/        价目表 pricing.html · 品牌文案 brand.html · MVP 规格 mvp
 migrations/  0001_init.sql —— 四张表、状态机、哈希链、三条铁律
 scripts/     smoke.sql —— 把规矩跑一遍，证明拦得住
 src/         state.rs 状态机 · api.rs 路由与事务 · db.rs · error.rs · models.rs · main.rs
-tests/       schema_matches.rs —— SQL ↔ Rust 状态机对齐测试
+tests/       schema_matches.rs 状态机对齐 · e2e.rs 完整生命周期端到端测试
 api.http     可直接跑的 API 请求样例
 lean/        Spec.lean 形式化规约
 ```

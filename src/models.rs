@@ -109,3 +109,82 @@ pub struct HealthOut {
     pub status: &'static str,
     pub db: bool,
 }
+
+// ── 货位管理 ─────────────────────────────────────────────────────────────
+
+#[derive(Debug, Deserialize)]
+pub struct CreateLocation {
+    /// 货位编码，如 HOT-SH-01 / COLD-LYG-A-03，全局唯一
+    pub code: String,
+    /// warehouse（仓）或 slot（货位）
+    pub kind: String,
+    #[serde(default)]
+    pub parent_id: Option<uuid::Uuid>,
+    /// hot / cold，仅仓库级别有意义
+    #[serde(default)]
+    pub plan: Option<String>,
+    #[serde(default)]
+    pub vendor_name: Option<String>,
+    #[serde(default)]
+    pub vendor_contract_no: Option<String>,
+    #[serde(default)]
+    pub temp_min_c: Option<f64>,
+    #[serde(default)]
+    pub temp_max_c: Option<f64>,
+    #[serde(default)]
+    pub humidity_min_pct: Option<i32>,
+    #[serde(default)]
+    pub humidity_max_pct: Option<i32>,
+}
+
+#[derive(Debug, Serialize)]
+pub struct LocationOut {
+    pub id: uuid::Uuid,
+    pub code: String,
+    pub kind: String,
+    pub plan: Option<String>,
+    pub vendor_name: Option<String>,
+    pub temp_min_c: Option<f64>,
+    pub temp_max_c: Option<f64>,
+    pub humidity_min_pct: Option<i32>,
+    pub humidity_max_pct: Option<i32>,
+    /// 父货位编码（这个 slot 属于哪个仓）
+    pub parent_code: Option<String>,
+}
+
+// ── 列表查询 ─────────────────────────────────────────────────────────────
+
+#[derive(Debug, Deserialize)]
+pub struct ItemListQuery {
+    pub customer_id: Option<uuid::Uuid>,
+    pub state: Option<String>,
+}
+
+// ── 流转时间线 ───────────────────────────────────────────────────────────
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct EvidenceOut {
+    #[serde(rename = "type")]
+    pub kind: String,
+    pub file_key: Option<String>,
+    pub sha256: String,
+    pub note: Option<String>,
+    pub captured_at: String,
+}
+
+#[derive(Debug, Serialize)]
+pub struct TimelineRow {
+    pub seq: i32,
+    #[serde(rename = "type")]
+    pub kind: String,
+    pub from_state: String,
+    pub to_state: String,
+    pub from_location: Option<String>,
+    pub to_location: Option<String>,
+    pub operator: String,
+    pub note: Option<String>,
+    pub occurred_at: String,
+    pub hash: String,
+    /// 本次流转挂的证据（照片 / 签字 / 封条 / 传感器）
+    pub evidence: Vec<EvidenceOut>,
+}
