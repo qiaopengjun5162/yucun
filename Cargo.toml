@@ -1,0 +1,15 @@
+[package]
+name = "yucun"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.80"
+description = "隅存 · 私人可信寄存：一物一码、只增不改的保管链"
+license = "MIT"
+publish = false
+
+# 阶段 1（现在）：只有领域模型，零依赖，为了能在任何机器上 `cargo test` 就跑。
+# 阶段 2 再加 axum / sqlx / sha2 —— 加依赖的时机是「第一次要连数据库」，
+# 不是「第一天想让它看起来像个后端」。
+[dependencies]
+
+[dev-dependencies]

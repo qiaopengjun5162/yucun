@@ -22,6 +22,10 @@
 阶段 3  恒温位、B 端客户（琴行/画廊）
 ```
 
+已提前做掉的一小块：**数据库 schema 和状态机**（`migrations/` + `src/state.rs`）。
+它不依赖客户，也不依赖服务器，定错了后面全要重写，所以先定死。
+**但接口、页面、部署一行都没有——那些等真实客户。**
+
 ---
 
 ## 定价 v1（未验证，随时会改）
@@ -54,15 +58,40 @@
 - 存证 = 哈希链 + 可信时间戳，**不上链、不做 ZKP、不发代币**
 - `lean/Spec.lean`：7 条业务不变量，已编译通过（Lean 4.35，零 sorry，无 Mathlib 依赖）
 
+### 规矩写在数据库里，不写在代码注释里
+
+`migrations/0001_init.sql` 里三条铁律由触发器强制，Rust 写错也会被拒：
+
+1. `item.state` 只能由 `movement` 写入 —— 直接 `UPDATE` 报错
+2. `movement` / `evidence` 只插不改不删 —— 改历史要关触发器，那是蓄意行为
+3. 状态变了但照片没传 —— `COMMIT` 时校验，缺一张整体回滚
+
+哈希由数据库算（`hash` 是生成列），调用方伪造不了。`yucun_verify_chain(item)` 逐条重算，
+客户可以当场看着你算一遍。
+
+### 本地开发
+
+```sh
+createdb yucun_dev
+psql -d yucun_dev -f migrations/0001_init.sql
+psql -d yucun_dev -f scripts/smoke.sql    # 跑一遍规矩：2 条正常流转 + 5 条负例 + 篡改演示
+cargo test                                # 10 个测试，含 SQL ↔ Rust 转移表对齐
+```
+
+> 如果 `psql` 报 `could not load library ... plpgsql.dylib: Symbol not found`，
+> 是 brew 升级过 Postgres 但服务没重启，`brew services restart postgresql@17` 即可。
+
 ---
 
 ## 目录
 
 ```
-web/     对外落地页（第一个要上线的东西）
-docs/    价目表 pricing.html · 品牌文案 brand.html · MVP 规格 mvp.html
-lean/    形式化规约 Spec.lean
-src/     Rust（空，阶段 2 才填）
+web/         对外落地页（第一个要上线的东西）
+docs/        价目表 pricing.html · 品牌文案 brand.html · MVP 规格 mvp.html
+migrations/  0001_init.sql —— 四张表、状态机、哈希链、三条铁律
+scripts/     smoke.sql —— 把规矩跑一遍，证明拦得住
+src/         state.rs 状态机（零依赖）· lib.rs
+lean/        Spec.lean 形式化规约
 ```
 
 ---
