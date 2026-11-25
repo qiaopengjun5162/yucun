@@ -53,11 +53,25 @@
 
 ## 技术（后端骨架已跑通）
 
-- **Rust（axum）+ Postgres**，四张表：`item` / `batch` / `movement` / `evidence`
+产品与架构的完整论证见 **`docs/architecture.html`**（行业定位、创新判断、四层架构、技术边界）。
+
+**四层 workspace，依赖单向向内**（详见 `docs/architecture.html`）：
+
+| crate | 职责 | 依赖 |
+|---|---|---|
+| `yucun-domain` | 纯业务规则：状态机、封条、证据策略、哈希链 | **零依赖** |
+| `yucun-app` | 用例编排：下单 / 揽收 / 入库 / 调拨 / 取回 | domain + store |
+| `yucun-store` | Postgres 仓储、事务边界、SQLSTATE 分类 | sqlx（不认识 HTTP） |
+| `yucun-api` | axum 路由、DTO、错误码映射 | app + store + domain |
+
+领域层能在没有数据库、没有网络、没有 async 运行时的环境里被编译和测试——这是它能被 Lean 规约覆盖的前提。根 crate 只做 re-export，历史路径保持兼容。
+
 - 物品是一等公民，一物一码永不合并。订单只是它某段时间的挂载。
 - 每次状态变更必须**原子地**写一条 `movement` + 一组 `evidence`
 - 存证 = 哈希链 + 可信时间戳，**不上链、不做 ZKP、不发代币**
 - `lean/Spec.lean`：7 条业务不变量，已编译通过（Lean 4.35，零 sorry，无 Mathlib 依赖）
+
+领域层现在有 **25 个纯逻辑测试**，覆盖：状态机不变量、封条生命周期（拆封必须留痕换新号）、证据策略（类型而不只是份数）、哈希链结构验证。这些是行业里没人做、构成信任壁垒的核心规则。
 
 **11 个 HTTP 接口**（`api.http` 有全部样例）：
 
@@ -87,7 +101,7 @@ createdb yucun_dev
 psql -d yucun_dev -f migrations/0001_init.sql
 psql -d yucun_dev -f scripts/smoke.sql    # 跑一遍规矩：2 条正常流转 + 5 条负例 + 篡改演示
 
-cargo test                                # 全部测试；无库时 e2e 自动跳过，离线也能全过
+cargo test --workspace                    # 全部测试；无库时 e2e 自动跳过，离线也能全过
 # 连真实库跑端到端（会 drop/create 一个专用 yucun_e2e 库，不碰开发库）：
 DATABASE_URL=postgres://yucun@127.0.0.1:55432/yucun_dev cargo test --test e2e -- --nocapture
 
@@ -122,10 +136,15 @@ curl http://127.0.0.1:3000/healthz
 
 ```
 web/         对外落地页（第一个要上线的东西）
-docs/        价目表 pricing.html · 品牌文案 brand.html · MVP 规格 mvp.html
+docs/        架构设计 architecture.html · 价目表 · 品牌文案 · MVP 规格
 migrations/  0001_init.sql —— 四张表、状态机、哈希链、三条铁律
 scripts/     smoke.sql —— 把规矩跑一遍，证明拦得住
-src/         state.rs 状态机 · api.rs 路由与事务 · db.rs · error.rs · models.rs · main.rs
+crates/
+  domain/   状态机 · 封条 · 证据策略 · 哈希链（纯逻辑，零依赖）
+  app/      用例编排（下单/揽收/入库/调拨/取回）
+  store/    Postgres 仓储 · 事务边界 · 错误分类
+  api/      axum 路由 · DTO · HTTP 错误映射
+src/         lib.rs 兼容层 re-export · main.rs 服务入口
 tests/       schema_matches.rs 状态机对齐 · e2e.rs 完整生命周期端到端测试
 api.http     可直接跑的 API 请求样例
 lean/        Spec.lean 形式化规约

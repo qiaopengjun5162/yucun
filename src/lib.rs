@@ -1,14 +1,23 @@
-//! 隅存 · 领域模型与服务
+//! 隅存 · 兼容层
 //!
-//! 规则只有一份：`migrations/0001_init.sql`。
-//! `src/state.rs` 是它的 Rust 镜像，`tests/schema_matches.rs` 每次 cargo test 都比对两边。
-//! 业务写入的规矩（状态只能由流转单改、证据必须齐）由数据库触发器强制，
-//! Rust 这边的校验只是为了给调用方更友好的 400/409，不是安全边界。
+//! 真正的实现按 Clean Architecture 拆在四个 crate 里：
+//!   domain（纯规则） ← app（用例） → store（Postgres） ← api（HTTP）
+//! 本 crate 只做 re-export，让历史路径 `yucun::api::router`、`yucun::ItemState` 继续可用，
+//! 也让 tests/ 下的集成测试无需改动。新代码请直接依赖对应的子 crate。
+//!
+//! 依赖方向严格向内：domain 零依赖；app 依赖 domain + store；
+//! api 依赖 app + store + domain；store 只依赖 sqlx 系列，不认识 HTTP。
 
-pub mod api;
-pub mod db;
-pub mod error;
-pub mod models;
-pub mod state;
+pub use yucun_domain as domain;
+pub use yucun_domain::{can_transition, ItemState, TransitionError, TRANSITIONS};
 
-pub use state::{can_transition, ItemState, TransitionError, TRANSITIONS};
+pub mod api {
+    pub use yucun_api::*;
+}
+
+pub mod db {
+    pub use yucun_store::db::*;
+}
+
+pub use yucun_app as app;
+pub use yucun_store as store;

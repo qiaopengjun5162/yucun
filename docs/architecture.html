@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>隅存 · 产品与架构设计</title>
+<style>
+  :root{
+    --bg:#f6f5f1; --card:#ffffff; --ink:#1b1b19; --ink2:#3b3a35;
+    --muted:#75736b; --line:#e4e2d9; --line2:#d3d0c4;
+    --accent:#b0502a; --accent-soft:#fbf0e9;
+    --teal:#1f4b52; --teal-soft:#eaf1f2; --teal-line:#cfdcdd;
+    --good:#2c7a4b; --good-soft:#e8f3ec;
+    --bad:#ad3a3a; --bad-soft:#fbecec;
+    --warn:#9a6b16; --warn-soft:#fdf3e3;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    font-size:15px;line-height:1.75;-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 24px 96px;}
+  header{padding:60px 0 34px;border-bottom:1px solid var(--line);margin-bottom:44px;}
+  .kicker{font-size:12px;letter-spacing:.18em;color:var(--accent);font-weight:600;margin-bottom:14px;}
+  h1{font-size:33px;line-height:1.32;margin:0 0 16px;font-weight:700;letter-spacing:-.01em;}
+  .lede{font-size:16.5px;color:var(--ink2);max-width:760px;margin:0;}
+  .meta{margin-top:20px;font-size:13px;color:var(--muted);display:flex;gap:16px;flex-wrap:wrap;}
+  .meta span::before{content:"·";margin-right:8px;color:var(--line2);}
+  .meta span:first-child::before{content:"";margin:0;}
+  section{margin:0 0 56px;}
+  h2{font-size:13px;letter-spacing:.14em;color:var(--muted);font-weight:600;
+     margin:0 0 20px;padding-bottom:12px;border-bottom:1px solid var(--line);}
+  h3{font-size:18px;margin:30px 0 10px;font-weight:650;}
+  h3:first-child{margin-top:0;}
+  p{margin:0 0 13px;}
+  .pitch{background:var(--teal);color:#fff;border-radius:16px;padding:38px 40px;margin-bottom:22px;}
+  .pitch .q{font-size:12.5px;letter-spacing:.16em;color:#9fc3c8;margin-bottom:14px;}
+  .pitch .big{font-size:26px;line-height:1.5;font-weight:650;letter-spacing:-.01em;margin:0 0 16px;}
+  .pitch .sub{font-size:14.5px;color:#c8dcde;margin:0;line-height:1.7;}
+  .three{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;}
+  .why{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px 24px;}
+  .why .n{font-size:11px;letter-spacing:.16em;color:var(--accent);font-weight:700;margin-bottom:8px;}
+  .why .t{font-weight:650;font-size:15.5px;margin-bottom:8px;}
+  .why p{font-size:13.5px;color:var(--ink2);margin:0;}
+  .tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--card);}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:660px;}
+  th,td{text-align:left;padding:12px 15px;border-bottom:1px solid var(--line);vertical-align:top;}
+  th{font-size:11.5px;letter-spacing:.05em;color:var(--muted);font-weight:600;background:#fbfaf7;white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  td b{font-weight:650;}
+  .num{font-variant-numeric:tabular-nums;white-space:nowrap;}
+  .tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:20px;font-weight:600;white-space:nowrap;}
+  .tag.g{background:var(--good-soft);color:var(--good);}
+  .tag.r{background:var(--bad-soft);color:var(--bad);}
+  .tag.a{background:var(--accent-soft);color:var(--accent);}
+  .tag.w{background:var(--warn-soft);color:var(--warn);}
+  .tag.n{background:#f1efe8;color:#5f5e5a;}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;
+       background:#f4f2ec;padding:1px 5px;border-radius:4px;color:#6b4423;}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  @media(max-width:700px){.two{grid-template-columns:1fr;}}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 24px;}
+  .panel .h{font-weight:650;font-size:14.5px;margin-bottom:12px;display:flex;align-items:center;gap:8px;}
+  .panel ul{margin:0;padding-left:18px;font-size:13.5px;color:var(--ink2);}
+  .panel li{margin-bottom:7px;}
+  .panel li:last-child{margin-bottom:0;}
+  .panel .note-sm{font-size:12.5px;color:var(--muted);margin-top:12px;margin-bottom:0;}
+  .callout{background:var(--warn-soft);border-left:3px solid var(--warn);border-radius:0 8px 8px 0;
+           padding:16px 20px;margin:18px 0;font-size:14px;color:#6d4a10;}
+  .goodbox{background:var(--good-soft);border-left:3px solid var(--good);border-radius:0 8px 8px 0;
+           padding:16px 20px;margin:18px 0;font-size:14px;color:#205c38;}
+  .layer{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 22px;margin-bottom:12px;
+         display:grid;grid-template-columns:180px 1fr;gap:22px;}
+  @media(max-width:700px){.layer{grid-template-columns:1fr;gap:10px;}}
+  .layer .name{font-weight:650;font-size:15px;}
+  .layer .name small{display:block;font-size:11.5px;color:var(--muted);font-weight:400;margin-top:3px;}
+  .layer .desc{font-size:13.5px;color:var(--ink2);}
+  .layer .desc ul{margin:6px 0 0;padding-left:18px;}
+  .layer .desc li{margin-bottom:4px;}
+  .domain-layer{border-color:var(--teal-line);background:var(--teal-soft);}
+  .num-big{font-size:30px;font-weight:700;color:var(--accent);letter-spacing:-.02em;}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="kicker">隅存 · YUCUN · 产品与架构设计 v1</div>
+  <h1>这到底是个什么东西，凭什么算创新</h1>
+  <p class="lede">把一件事做到底之前，先回答三个问题：行业里它站在哪个位置、产品内核到底是什么、技术该长成什么样。这份文档是工程的说明书——后面每一行 Rust 代码都要能追溯到这里。</p>
+  <div class="meta"><span>2026-11-25</span><span>工程基线：crates 分层架构</span><span>对应实现：Rust + Postgres + Lean 规约</span></div>
+</header>
+
+<section>
+  <h2>一 · 行业视角：它站在哪个位置</h2>
+  <div class="three">
+    <div class="why">
+      <div class="n">成熟的旧生意</div>
+      <div class="t">自助仓储是地产生意</div>
+      <p>美国 170 亿美元规模，本质不是科技，是「低价租地 + 分割出租 + 高出租率」。谁离客户近、地便宜，谁赢。</p>
+    </div>
+    <div class="why">
+      <div class="n">中国的空白</div>
+      <div class="t">渗透率 0.3%，但别高兴太早</div>
+      <p>国标 GB/T 47259—2026 刚实施，行业在规范化。可一线城市地价贵、用户没习惯，这门生意在小城市算不过账。</p>
+    </div>
+    <div class="why">
+      <div class="n">真正没解决的</div>
+      <div class="t">信任，从来没人做</div>
+      <p>整个行业都在卖「一个空间」，没有一家卖「一份可信的保管过程」。东西丢了、坏了、被翻过，永远说不清。这才是缺口。</p>
+    </div>
+  </div>
+  <div class="pitch" style="margin-top:22px">
+    <div class="q">行业判断</div>
+    <p class="big">不要去做「更好的迷你仓」，去做行业里第一个把保管过程变成证据的。</p>
+    <p class="sub">别人卖平米，我们卖一条谁都改不了的链。空间和物流都是可外包的大宗商品，唯一不可复制的是客户敢把两万块的琴交给一个只在线上见过的人——因为链说得清。</p>
+  </div>
+</section>
+
+<section>
+  <h2>二 · 产品视角：内核是什么</h2>
+  <p>产品不是「柜子」，不是「小程序」，也不是「区块链」。把外壳一层层剥掉，内核只有一句话：</p>
+  <div class="goodbox"><b>物品是一等公民，订单只是它某段时间里的挂载。系统的全部职责，是维护这件物品从进门到出门的保管链。</b></div>
+  <p>这条链上每一次状态变化，都必须同时留下三条信息：<b>谁动的</b>（经手人）、<b>什么时候</b>（时间戳）、<b>凭什么</b>（照片 / 签字 / 封条 / 传感器）。这三条一旦有缺失，状态就不允许变——不是「建议留痕」，是数据库层面过不去。</p>
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr><th>它是什么</th><th>它不是什么</th><th>为什么这个区别重要</th></tr></thead>
+    <tbody>
+      <tr><td><b>保管链系统</b></td><td>仓储管理系统（WMS）</td><td>WMS 关心库存数量，我们关心这一件独一无二的物品的来龙去脉</td></tr>
+      <tr><td><b>一物一码，永不合并</b></td><td>订单里的「乐器 ×3」</td><td>合并了就再也说不清「那把蕉叶式去哪了」，这是行业通病</td></tr>
+      <tr><td><b>热仓 / 冷仓分层</b></td><td>固定点位的门店</td><td>把仓库从「社区店」变成「电商仓」，200㎡ 能服务全国客户</td></tr>
+      <tr><td><b>验视但不登记</b></td><td>「仓库看不到你存了什么」</td><td>前者合规且保护隐私；后者既违法又做不到（见第四节）</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section>
+  <h2>三 · 创新判断：哪些是真的，哪些是贴标签</h2>
+  <p>这是最该诚实的部分。把技术名词堆上去很容易，但真正的创新要看它解决了谁的什么痛点。逐条验：</p>
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr><th>候选「创新」</th><th>判定</th><th>理由</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><b>哈希链保管链 + 客户可自验</b></td>
+        <td><span class="tag g">真创新</span></td>
+        <td>行业里没有一家让客户当场验证「入库那一刻是什么样」。它把「你信我」变成「你自己算」，这是产品层面的差异，不是技术炫技。</td>
+      </tr>
+      <tr>
+        <td><b>封条号贯穿全流程</b></td>
+        <td><span class="tag g">真创新</span></td>
+        <td>两毛钱的封条解决了 ZKP 花大钱也解决不了的「控制权」问题：不用知道里面是什么，只要能证明没人动过。简单、便宜、可验证。</td>
+      </tr>
+      <tr>
+        <td><b>验视但不登记明细</b></td>
+        <td><span class="tag g">真创新</span></td>
+        <td>在《反恐怖主义法》第 20 条的硬约束下，找到合规与隐私的平衡点。这是制度设计创新，同行要么违规、要么侵犯隐私。</td>
+      </tr>
+      <tr>
+        <td><b>按件计价 + 冷热仓流转</b></td>
+        <td><span class="tag g">真创新</span></td>
+        <td>同样 200㎡，按件卖琴位比按平米卖格子的单位产值高 2.3 倍；长期存自动转低成本仓。这改变了单位经济，不是包装。</td>
+      </tr>
+      <tr>
+        <td><b>形式化验证的状态机</b></td>
+        <td><span class="tag a">半真</span></td>
+        <td>它保证「规则不会被静默改坏」，对我一个人长期维护是真价值；但客户感知不到，也不是壁垒——它是保险，不是卖点。</td>
+      </tr>
+      <tr>
+        <td><b>区块链 / Web3 / 发币</b></td>
+        <td><span class="tag r">伪创新</span></td>
+        <td>两方关系用不上多方存证；法院认的是合同和日志，不是链上哈希；客户不会为此多付钱。上了反而多出钱包、gas、合约审计三件事。</td>
+      </tr>
+      <tr>
+        <td><b>零知识证明「没存违禁品」</b></td>
+        <td><span class="tag r">伪创新</span></td>
+        <td>预言机问题：链上验不了链下实物，用户声明「书籍」实际放刀，证明照样通过。「仓方看不到明细」还违法。</td>
+      </tr>
+      <tr>
+        <td><b>量子计算 / 后量子密码</b></td>
+        <td><span class="tag r">伪创新</span></td>
+        <td>影响的是签名算法（10–20 年后），哈希在 Grover 下仍等效 128 位安全。写进产品就是凑概念，第一千单之后再谈。</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="callout"><b>结论：</b>这个项目的创新是<b>制度 + 产品创新</b>，不是密码学创新。真正值钱的是「把信任变成可验证的工程能力」。技术上我要做的是把它做得<b>可靠、可证明、一个人能长期维护</b>，而不是做得「先进」。这条判断决定了下面的技术选型——全部向内收敛，不向外堆概念。</div>
+</section>
+
+<section>
+  <h2>四 · 技术视角：四层架构与依赖方向</h2>
+  <p>当前代码是单体：HTTP handler 里直接写 SQL，业务规则和数据库操作混在一起。这在早期能跑，但每加一个功能都要在同一坨代码里翻找。现在按 Clean Architecture 拆成四个 crate，依赖严格单向向内：</p>
+
+  <div class="layer domain-layer">
+    <div class="name">领域层 <code>yucun-domain</code><small>纯逻辑 · 零 IO · 零数据库</small></div>
+    <div class="desc">整个系统的心脏，也是唯一能被 Lean 规约覆盖的层。不依赖任何外部库（连 sqlx 都不认识）。
+      <ul>
+        <li><b>state</b>：状态机与转移表，10 状态 20 转移，唯一权威</li>
+        <li><b>seal</b>：封条生命周期——贴封 / 验封 / 拆封必须留痕</li>
+        <li><b>evidence</b>：每个目标状态必需的证据类型，规则写在这里</li>
+        <li><b>chain</b>：哈希链的纯逻辑验证，不连库也能算</li>
+      </ul>
+    </div>
+  </div>
+  <div class="layer">
+    <div class="name">应用层 <code>yucun-app</code><small>用例编排 · 事务边界</small></div>
+    <div class="desc">把「揽收一件物品」这种业务动作编排成一步：调用领域规则判断合法性 → 通过端口写入仓储 → 提交事务。它知道业务，但不知道 HTTP，也不知道 Postgres。</div>
+  </div>
+  <div class="layer">
+    <div class="name">基础设施层 <code>yucun-store</code><small>Postgres · 端口实现</small></div>
+    <div class="desc">实现应用层定义的端口（trait）。SQL、连接池、触发器、错误码翻译都在这里。换数据库只改这一层，业务代码不动。</div>
+  </div>
+  <div class="layer">
+    <div class="name">接口层 <code>yucun-api</code><small>axum · DTO · 错误映射</small></div>
+    <div class="desc">HTTP 路由、请求校验、状态码映射。最薄的一层，只做翻译：JSON → 应用用例 → JSON。所有实质判断都在内层。</div>
+  </div>
+
+  <div class="goodbox"><b>依赖规则：</b>外向内依赖（api → app → domain，store → domain 端口实现）。<b>domain 不依赖任何人</b>——它可以在没有数据库、没有网络、没有 async 运行时的环境下被测试和证明。这是整个架构最重要的性质。</div>
+
+  <h3>为什么要这么分</h3>
+  <div class="two">
+    <div class="panel">
+      <div class="h">规则不再写两遍</div>
+      <ul>
+        <li>状态机同时在 SQL 触发器、Rust、Lean 规约里存在</li>
+        <li>对齐测试每次 <code>cargo test</code> 都比对，改一边忘了另一边立刻红</li>
+        <li>领域层是纯逻辑，能被单独证明</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <div class="h">外部世界可替换</div>
+      <ul>
+        <li>小程序、后台、未来的开放 API 共用同一套用例</li>
+        <li>换对象存储、换数据库不动业务代码</li>
+        <li>测试可以用内存实现替换 Postgres</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>五 · 边界：技术救不了的，写清楚</h2>
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr><th>痛点</th><th>谁来解决</th><th>技术手段</th></tr></thead>
+    <tbody>
+      <tr><td>东西被偷偷打开过</td><td>封条制度 + 客户端签名 + 留痕</td><td>序列号封条、访问日志、状态机强制</td></tr>
+      <tr><td>入库时里面是什么，说不清</td><td>验视 + 8 张照片 + 哈希</td><td>照片哈希进链，客户可自验</td></tr>
+      <tr><td>漏水 / 返潮 / 物流磕碰</td><td><span class="tag r">技术救不了</span></td><td>保险 + 温湿度控制 + 专业打包 + 合同定责</td></tr>
+      <tr><td>仓管肉眼看见物品</td><td><span class="tag r">技术救不了</span></td><td>保密协议 + 系统不登记明细（人能看见，但系统不留）</td></tr>
+      <tr><td>平台自己重算整条链</td><td>外锚</td><td>每月根哈希发客户邮箱，独立第三方留存</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="callout"><b>技术在这个项目里的真实位置：</b>它是<b>放大器</b>，不是需求本身。没有人会因为「状态机被证明过」多付 300 块；但正因为有了这些底子，我才敢对客户说那句同行不敢说的话——<b>你的东西，没人能动。包括我们。</b></div>
+</section>
+
+<section>
+  <h2>六 · 工程原则（写进代码评审清单）</h2>
+  <div class="three">
+    <div class="why"><div class="n">原则一</div><div class="t">规则只写一份</div><p>状态机、证据要求、封条规则的权威在 domain；SQL 和 Lean 是对齐的实现与证明，不是另起炉灶。</p></div>
+    <div class="why"><div class="n">原则二</div><div class="t">脏状态不可能发生</div><p>「状态变了但照片没传」必须由数据库在 COMMIT 时拦住，不能靠调用方自觉。信任边界放在最底层。</p></div>
+    <div class="why"><div class="n">原则三</div><div class="t">可验证优于可相信</div><p>客户能当场算一遍哈希链、核对封条号，胜过一百句「我们很安全」的承诺。</p></div>
+  </div>
+  <div class="goodbox" style="margin-top:22px"><b>当前进度：</b>领域层、基础设施层、接口层已经落地并通过端到端测试。本轮按此文档重构为四层 workspace，补齐封条 / 证据策略 / 哈希链纯逻辑三块领域不变量，之后所有功能都从领域层开始写。</div>
+</section>
+
+</div>
+</body>
+</html>

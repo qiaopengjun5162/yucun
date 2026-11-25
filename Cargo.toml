@@ -7,18 +7,39 @@ description = "隅存 · 私人可信寄存：一物一码、只增不改的保�
 license = "MIT"
 publish = false
 
-[dependencies]
-tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "signal"] }
-axum = "0.8"
-sqlx = { version = "0.8", features = ["runtime-tokio", "postgres", "uuid", "chrono", "json", "macros"] }
+[workspace]
+members = ["crates/domain", "crates/store", "crates/app", "crates/api"]
+resolver = "2"
+
+[workspace.dependencies]
+yucun-domain = { path = "crates/domain" }
+yucun-store = { path = "crates/store" }
+yucun-app = { path = "crates/app" }
+yucun-api = { path = "crates/api" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 uuid = { version = "1", features = ["v4", "serde"] }
-chrono = { version = "0.4", features = ["serde"] }
+sqlx = { version = "0.8", features = ["runtime-tokio", "postgres", "uuid", "chrono", "json", "macros"] }
 thiserror = "2"
+axum = "0.8"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "signal"] }
 tracing = "0.1"
+tower = { version = "0.5", features = ["util"] }
+http-body-util = "0.1"
+
+[dependencies]
+yucun-domain = { workspace = true }
+yucun-store = { workspace = true }
+yucun-app = { workspace = true }
+yucun-api = { workspace = true }
+tokio = { workspace = true }
+axum = { workspace = true }
+tracing = { workspace = true }
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 
 [dev-dependencies]
-tower = { version = "0.5", features = ["util"] }
-http-body-util = "0.1"
+tower = { workspace = true }
+http-body-util = { workspace = true }
+serde_json = { workspace = true }
+uuid = { workspace = true }
+sqlx = { workspace = true }

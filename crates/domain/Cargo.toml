@@ -1,0 +1,8 @@
+[package]
+name = "yucun-domain"
+version = "0.1.0"
+edition = "2021"
+description = "隅存领域层：纯业务规则，零 IO、零数据库依赖"
+publish = false
+
+[dependencies]

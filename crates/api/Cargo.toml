@@ -1,0 +1,17 @@
+[package]
+name = "yucun-api"
+version = "0.1.0"
+edition = "2021"
+description = "隅存接口层：axum HTTP 路由与 DTO 校验"
+publish = false
+
+[dependencies]
+yucun-domain = { workspace = true }
+yucun-store = { workspace = true }
+yucun-app = { workspace = true }
+axum = { workspace = true }
+sqlx = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+uuid = { workspace = true }
+thiserror = { workspace = true }
