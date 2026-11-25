@@ -1,0 +1,157 @@
+name: CI
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+  workflow_dispatch:
+
+# 同一分支上更新的 push 会取消还在跑的旧任务，省 runner 分钟数。
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: 0
+  CARGO_NET_RETRY: 10
+  RUST_BACKTRACE: 1
+
+jobs:
+  fmt:
+    name: rustfmt
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt
+      - run: cargo fmt --all -- --check
+
+  clippy:
+    name: clippy
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+
+  # 纯逻辑测试，不需要数据库：domain 25 项 + app/store/api/根 crate。
+  # e2e.rs 检测到没有 DATABASE_URL 会自动跳过，所以这里必然是绿的。
+  test:
+    name: unit tests (offline)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo test --workspace --locked
+
+  # 真正的端到端：起一个 Postgres，跑完整生命周期（下单→揽收→入库→调拨→取回→验链），
+  # 外加四条拒绝路径。单元测试替代不了这条——它验证"服务+数据库+触发器"真的串得起来。
+  e2e:
+    name: e2e (Postgres + full lifecycle)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      # e2e.rs 会据此连 admin 库，drop/create 一个专用 yucun_e2e 库，不碰其他库。
+      DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: e2e
+      # e2e.rs 里 `完整生命周期` 是唯一带 DB 依赖的测试；缺少它时是 skip，
+      # 这里用 --exact 精确点名，少跑一个字都要失败，防止"跑了个寂寞"。
+      - name: 完整生命周期（含四条拒绝路径）
+        run: cargo test --test e2e --locked 完整生命周期 -- --exact --nocapture
+
+  msrv:
+    name: msrv (1.80)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      # 与 Cargo.toml 的 rust-version = "1.80" 保持一致；改那边要同步改这里。
+      - uses: dtolnay/rust-toolchain@1.80.0
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: msrv
+      - run: cargo check --workspace --all-targets --locked
+
+  docs:
+    name: rustdoc
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo doc --workspace --no-deps --locked
+        env:
+          RUSTDOCFLAGS: -D warnings
+
+  # 形式化规约：7 条业务不变量必须能在锁定的 Lean 版本下编译通过、零 sorry。
+  # Lean 由 lean-toolchain 固定到 v4.35.0，避免上游漂移导致 CI 忽绿忽红。
+  lean:
+    name: Lean spec (zero sorry)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: 安装 elan + 锁定 Lean 版本
+        run: |
+          # 直接装 lean-toolchain 里锁定的版本，避免先拉最新版再切版本浪费时间。
+          curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf \
+            | sh -s -- -y --default-toolchain "$(cat lean-toolchain)"
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: 编译 Spec.lean 并拒绝 sorry/axiom
+        shell: bash
+        run: |
+          set -euo pipefail
+          lean --version
+          lean lean/Spec.lean
+          if grep -nE '\b(sorry|axiom|admit)\b' lean/Spec.lean; then
+            echo "Spec.lean 含未证明占位（sorry/axiom/admit）" >&2
+            exit 1
+          fi
+          echo "Lean 规约编译通过且零 sorry"
+
+  # 一个稳定名字供分支保护引用：加/删 job 时不用改 required checks 列表。
+  ci-success:
+    name: CI success
+    if: always()
+    needs: [fmt, clippy, test, e2e, msrv, docs, lean]
+    runs-on: ubuntu-latest
+    steps:
+      - name: 任一必需 job 失败或被取消则失败
+        run: |
+          echo '${{ toJSON(needs) }}'
+          if [ "${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}" = "true" ]; then
+            exit 1
+          fi

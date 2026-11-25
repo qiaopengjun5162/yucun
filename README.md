@@ -101,14 +101,20 @@ createdb yucun_dev
 psql -d yucun_dev -f migrations/0001_init.sql
 psql -d yucun_dev -f scripts/smoke.sql    # 跑一遍规矩：2 条正常流转 + 5 条负例 + 篡改演示
 
-cargo test --workspace                    # 全部测试；无库时 e2e 自动跳过，离线也能全过
-# 连真实库跑端到端（会 drop/create 一个专用 yucun_e2e 库，不碰开发库）：
+./scripts/check-all.sh                    # 提交前一键自检 = CI 全量（fmt/clippy/test/lean/docs）
+# 连真实库时它会顺带跑端到端（会 drop/create 专用 yucun_e2e 库，不碰开发库）：
+DATABASE_URL=postgres://yucun@127.0.0.1:55432/yucun_dev ./scripts/check-all.sh
+
+cargo test --workspace                    # 只跑测试；无库时 e2e 自动跳过，离线也能全过
+# 连真实库单独跑端到端：
 DATABASE_URL=postgres://yucun@127.0.0.1:55432/yucun_dev cargo test --test e2e -- --nocapture
 
 # 启动 API（连不上库也会起，healthz 显示 db:false）
 DATABASE_URL=postgres://yucun@127.0.0.1:55432/yucun_dev cargo run
 curl http://127.0.0.1:3000/healthz
 ```
+
+装了 [just](https://github.com/casey/just) 的话，`just check` / `just lint` / `just e2e` / `just smoke` 更省事（见 `Justfile`）。
 
 `tests/e2e.rs` 是一条命令就能跑的完整生命周期测试：建客户 → 建货位 → 建物品 →
 揽收 → 入库 → 调拨冷仓 → 申请取回 → 交还 → 验链 → 时间线 → 筛选 → 终态拒绝。
@@ -147,8 +153,27 @@ crates/
 src/         lib.rs 兼容层 re-export · main.rs 服务入口
 tests/       schema_matches.rs 状态机对齐 · e2e.rs 完整生命周期端到端测试
 api.http     可直接跑的 API 请求样例
-lean/        Spec.lean 形式化规约
+lean/        Spec.lean 形式化规约（版本由根目录 lean-toolchain 锁定 v4.35.0）
+scripts/     smoke.sql 规矩冒烟 · check-all.sh 提交前一键自检
+.github/     CI（fmt/clippy/test/e2e+Postgres/msrv/docs/lean）· 安全审计 · dependabot · 模板
+Justfile     常用命令速查
+lean-toolchain  Lean 版本锁定，避免 CI 漂移
 ```
+
+### CI / CD
+
+搬用自本仓库同构的成熟 Rust 项目（kite-x402-axum、assay、rust-template）的配套：
+
+| 配置 | 作用 |
+|---|---|
+| `.github/workflows/ci.yml` | 每个 PR/push 跑 fmt、clippy(`-D warnings`)、离线测试、**真 Postgres e2e**、MSRV 1.80、rustdoc、Lean 零 sorry；末尾 `ci-success` 一个稳定名字供分支保护 |
+| `.github/workflows/audit.yml` | 每周 + 依赖变更时跑 RustSec 漏洞审计 |
+| `.github/dependabot.yml` | 每周分组更新 cargo / GitHub Actions |
+| `.github/CODEOWNERS` | domain / lean / migrations 等口径敏感文件强制过目 |
+| `.github/ISSUE_TEMPLATE/`、`PULL_REQUEST_TEMPLATE.md` | 提问与改动的固定格式，含口径检查清单 |
+
+关键点：**e2e 起了真实的 Postgres 17**，跑的是完整生命周期 + 四条拒绝路径，不是跳过的空测试。
+分支保护里把 `CI success` 设为必需检查即可（加删 job 不用改列表）。
 
 ---
 

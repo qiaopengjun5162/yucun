@@ -1,0 +1,37 @@
+name: 需求 / 想法
+description: 提一个产品或工程上的改进
+title: "[feat]: "
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: 解决什么问题
+      description: 谁、在什么场景下遇到什么困难
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 提议怎么做
+    validations:
+      required: true
+  - type: dropdown
+    id: scope
+    attributes:
+      label: 涉及哪一层
+      options:
+        - domain（业务规则 / 状态机 / 证据 / 哈希链）
+        - app（用例编排）
+        - store（SQL / 事务）
+        - api（HTTP / DTO）
+        - lean / migrations（口径）
+        - 前端 / 文档
+        - 其他
+    validations:
+      required: true
+  - type: textarea
+    id: non_goal
+    attributes:
+      label: 明确不做什么
+      description: 防止范围蔓延；写上链/ZKP/量子之类先不做

@@ -34,9 +34,17 @@ pub enum SealEvent {
     /// 验封：拍照核对号，确认完好。不做这个，不能交付。
     Verify { code: String, operator: String },
     /// 拆封：必须给出理由。理由为空是非法事件。
-    Break { code: String, operator: String, reason: String },
+    Break {
+        code: String,
+        operator: String,
+        reason: String,
+    },
     /// 换封：拆封之后绑定新号。
-    Replace { old_code: String, new_code: String, operator: String },
+    Replace {
+        old_code: String,
+        new_code: String,
+        operator: String,
+    },
     /// 作废：贴错或客户拒收。
     Void { code: String, operator: String },
 }

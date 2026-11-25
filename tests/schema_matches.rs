@@ -15,8 +15,7 @@ fn migration_sql() -> String {
     let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join("migrations")
         .join("0001_init.sql");
-    std::fs::read_to_string(&path)
-        .unwrap_or_else(|e| panic!("读不到 {}：{e}", path.display()))
+    std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("读不到 {}：{e}", path.display()))
 }
 
 /// 取出文本里所有单引号包起来的内容。
@@ -66,8 +65,14 @@ fn sql_枚举与_rust_枚举一致() {
 
     // 顺序也要一致：枚举序号会进哈希，顺序变了历史记录的 hash 全部失效
     let sql_order: Vec<String> = quoted_strings(block);
-    let rust_order: Vec<String> = ItemState::ALL.iter().map(|s| s.as_str().to_string()).collect();
-    assert_eq!(sql_order, rust_order, "枚举顺序不一致，会改变已有记录的 hash");
+    let rust_order: Vec<String> = ItemState::ALL
+        .iter()
+        .map(|s| s.as_str().to_string())
+        .collect();
+    assert_eq!(
+        sql_order, rust_order,
+        "枚举顺序不一致，会改变已有记录的 hash"
+    );
 }
 
 #[test]
@@ -93,8 +98,7 @@ fn sql_转移表与_rust_转移表一致() {
         );
     }
 
-    let rust_pairs: BTreeSet<(ItemState, ItemState)> =
-        TRANSITIONS.iter().copied().collect();
+    let rust_pairs: BTreeSet<(ItemState, ItemState)> = TRANSITIONS.iter().copied().collect();
 
     let only_sql: Vec<_> = sql_pairs.difference(&rust_pairs).collect();
     let only_rust: Vec<_> = rust_pairs.difference(&sql_pairs).collect();

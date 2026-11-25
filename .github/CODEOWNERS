@@ -1,0 +1,13 @@
+# 默认：所有文件由仓库所有者 review。
+* @qiaopengjun5162
+
+# 口径敏感模块：状态机 / 证据 / 哈希链是信任壁垒，改动必须过目。
+/crates/domain/src/state.rs @qiaopengjun5162
+/crates/domain/src/seal.rs @qiaopengjun5162
+/crates/domain/src/evidence.rs @qiaopengjun5162
+/crates/domain/src/chain.rs @qiaopengjun5162
+/lean/Spec.lean @qiaopengjun5162
+/migrations/ @qiaopengjun5162
+
+# CI 与工程配置
+/.github/ @qiaopengjun5162

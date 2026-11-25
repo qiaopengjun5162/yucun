@@ -8,7 +8,7 @@
 
 use yucun_domain::{can_transition, EvidenceKind, EvidencePolicy, ItemState};
 use yucun_store::error::StoreError;
-use yucun_store::repo as repo;
+use yucun_store::repo;
 use yucun_store::{Db, StoreResult};
 
 // ── 常量：输入白名单（与 SQL 枚举对齐）──────────────────────────────────
@@ -16,13 +16,22 @@ use yucun_store::{Db, StoreResult};
 const CATEGORIES: &[&str] = &["guqin", "guitar", "book", "fragile", "art", "other"];
 const TIERS: &[&str] = &["standard", "private", "climate"];
 const MOVEMENT_TYPES: &[&str] = &[
-    "pickup", "inbound", "transfer", "return_request", "hand_over", "damage", "loss", "dispose",
+    "pickup",
+    "inbound",
+    "transfer",
+    "return_request",
+    "hand_over",
+    "damage",
+    "loss",
+    "dispose",
 ];
 const LOCATION_KINDS: &[&str] = &["warehouse", "slot"];
 const PLANS: &[&str] = &["hot", "cold"];
 
 fn valid_sha256(s: &str) -> bool {
-    s.len() == 64 && s.bytes().all(|b| b.is_ascii_hexdigit() && !b.is_ascii_uppercase())
+    s.len() == 64
+        && s.bytes()
+            .all(|b| b.is_ascii_hexdigit() && !b.is_ascii_uppercase())
 }
 
 // ── 用例输入 ─────────────────────────────────────────────────────────────
@@ -212,8 +221,7 @@ pub async fn move_item(
     }
 
     // 领域规则一：进入目标状态必须挂齐所需证据类型
-    EvidencePolicy::check(to_state, &kinds)
-        .map_err(|gap| StoreError::Conflict(gap.to_string()))?;
+    EvidencePolicy::check(to_state, &kinds).map_err(|gap| StoreError::Conflict(gap.to_string()))?;
 
     // 读当前状态（FOR UPDATE 的乐观锁/串行化在 store 事务内完成）
     let current_row = repo::get_item(db, item_id).await?;

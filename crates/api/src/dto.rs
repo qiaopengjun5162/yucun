@@ -5,7 +5,7 @@
 
 use serde::{Deserialize, Serialize};
 use yucun_domain::ItemState;
-use yucun_store::repo as repo;
+use yucun_store::repo;
 
 // ── 输入 DTO ─────────────────────────────────────────────────────────────
 

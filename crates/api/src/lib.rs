@@ -118,7 +118,10 @@ async fn create_transition(
     Ok((StatusCode::CREATED, Json(row.into())))
 }
 
-async fn verify_chain(State(db): State<Db>, Path(id): Path<Uuid>) -> ApiResult<Json<Vec<ChainRow>>> {
+async fn verify_chain(
+    State(db): State<Db>,
+    Path(id): Path<Uuid>,
+) -> ApiResult<Json<Vec<ChainRow>>> {
     Ok(Json(yucun_app::chain_of(&db, id).await?))
 }
 

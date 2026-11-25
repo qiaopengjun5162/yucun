@@ -49,14 +49,12 @@ impl fmt::Display for ChainError {
             ChainError::FirstPrevWrong { got } => {
                 write!(f, "首条流转的前驱应该是 {GENESIS}，实际是 {got}")
             }
-            ChainError::SeqGap { expected, got } => write!(
-                f,
-                "序号跳号：期望 {expected}，实际 {got}（中间有记录被删）"
-            ),
-            ChainError::BrokenPrev { at_seq } => write!(
-                f,
-                "第 {at_seq} 条的前驱哈希与上一条不符（前面某条被改过）"
-            ),
+            ChainError::SeqGap { expected, got } => {
+                write!(f, "序号跳号：期望 {expected}，实际 {got}（中间有记录被删）")
+            }
+            ChainError::BrokenPrev { at_seq } => {
+                write!(f, "第 {at_seq} 条的前驱哈希与上一条不符（前面某条被改过）")
+            }
             ChainError::EmptyHash { at_seq } => write!(f, "第 {at_seq} 条的哈希是空的"),
         }
     }
@@ -73,11 +71,12 @@ pub fn verify_structure<'a, I>(links: I) -> Result<(), ChainError>
 where
     I: IntoIterator<Item = &'a ChainLink>,
 {
-    let mut expected_seq = 1i32;
     let mut prev_hash = GENESIS.to_string();
     let mut any = false;
 
-    for link in links {
+    for (idx, link) in links.into_iter().enumerate() {
+        // 期望序号由位置派生，不用手动计数器——链条必须严格 1,2,3… 无跳号。
+        let expected_seq = idx as i32 + 1;
         if !any {
             any = true;
             if link.seq != 1 {
@@ -103,7 +102,6 @@ where
         }
 
         prev_hash = link.hash.clone();
-        expected_seq += 1;
     }
 
     if !any {

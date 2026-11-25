@@ -21,7 +21,10 @@ const E2E_DB: &str = "yucun_e2e";
 /// 把一个数据库连接串的最终 db 名换成 target；保留 host/port/user。
 fn swap_db(url: &str, target: &str) -> String {
     let no_query = url.split('?').next().unwrap_or(url);
-    let prefix = no_query.rsplit_once('/').map(|(p, _)| p).unwrap_or(no_query);
+    let prefix = no_query
+        .rsplit_once('/')
+        .map(|(p, _)| p)
+        .unwrap_or(no_query);
     format!("{prefix}/{target}")
 }
 
@@ -39,7 +42,12 @@ async fn call(app: &Router, method: &str, uri: &str, body: Option<Value>) -> (St
     let req = builder.body(Body::from(payload)).expect("构造请求失败");
     let resp = app.clone().oneshot(req).await.expect("路由调用失败");
     let status = resp.status();
-    let bytes = resp.into_body().collect().await.expect("读响应体失败").to_bytes();
+    let bytes = resp
+        .into_body()
+        .collect()
+        .await
+        .expect("读响应体失败")
+        .to_bytes();
     let value = if bytes.is_empty() {
         Value::Null
     } else {
@@ -231,7 +239,8 @@ async fn 完整生命周期() {
     assert_eq!(chain.len(), 6, "应有 6 条流转");
     assert!(
         chain.iter().all(|r| r["ok"] == true),
-        "哈希链应全部 ok：{:?}", chain
+        "哈希链应全部 ok：{:?}",
+        chain
     );
 
     // 9. 时间线：6 条，每条都带证据，最后一条是交还
@@ -239,7 +248,10 @@ async fn 完整生命周期() {
     assert_eq!(st, StatusCode::OK);
     let timeline = timeline.as_array().expect("时间线应是数组");
     assert_eq!(timeline.len(), 6);
-    assert!(!timeline[0]["evidence"].as_array().unwrap().is_empty(), "首条应有证据");
+    assert!(
+        !timeline[0]["evidence"].as_array().unwrap().is_empty(),
+        "首条应有证据"
+    );
     assert_eq!(timeline[5]["to_state"], "returned");
     assert_eq!(timeline[5]["operator"], "乔鹏军");
 

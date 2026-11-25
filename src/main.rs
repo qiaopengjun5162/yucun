@@ -15,8 +15,7 @@ use yucun::db;
 async fn main() {
     tracing_subscriber::fmt()
         .with_env_filter(
-            tracing_subscriber::EnvFilter::try_from_default_env()
-                .unwrap_or_else(|_| "info".into()),
+            tracing_subscriber::EnvFilter::try_from_default_env().unwrap_or_else(|_| "info".into()),
         )
         .init();
 
@@ -29,7 +28,10 @@ async fn main() {
             Some(p)
         }
         Err(e) => {
-            tracing::warn!("数据库连不上（{}）——服务仍启动，/healthz 会显示 db:false", e);
+            tracing::warn!(
+                "数据库连不上（{}）——服务仍启动，/healthz 会显示 db:false",
+                e
+            );
             None
         }
     };

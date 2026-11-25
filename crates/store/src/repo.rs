@@ -10,6 +10,33 @@ use uuid::Uuid;
 
 use crate::error::StoreResult;
 
+// SQL 行元组类型：内联长元组会被 clippy type_complexity 拦，抽成别名后既可读又过检。
+type LocationRec = (
+    Uuid,
+    String,
+    String,
+    Option<String>,
+    Option<String>,
+    Option<f64>,
+    Option<f64>,
+    Option<i32>,
+    Option<i32>,
+    Option<String>,
+);
+type TimelineRec = (
+    i32,
+    String,
+    String,
+    String,
+    Option<String>,
+    Option<String>,
+    String,
+    Option<String>,
+    String,
+    String,
+    JsonValue,
+);
+
 // ── 数据结构（数据访问结果，与 api 的 DTO 解耦）─────────────────────────
 
 #[derive(Debug, Clone, serde::Serialize)]
@@ -112,8 +139,7 @@ pub struct TransitionRow {
 
 // ── 物品查询的列清单（列表 / 单查共用）──────────────────────────────────
 
-const ITEM_SELECT: &str =
-    "i.id, i.code, i.category::text, i.tier, i.title, i.state::text,
+const ITEM_SELECT: &str = "i.id, i.code, i.category::text, i.tier, i.title, i.state::text,
      l.code, i.seal_no, i.declared_value_cents";
 
 const ITEM_FROM: &str = "FROM item i LEFT JOIN location l ON l.id = i.location_id";
@@ -182,6 +208,8 @@ pub async fn upsert_customer(
 
 // ── 货位 ─────────────────────────────────────────────────────────────────
 
+// 参数一一对应 location 表的列，是数据库行的直接映射，拆 struct 只会增加一层无意义转换。
+#[allow(clippy::too_many_arguments)]
 pub async fn insert_location(
     db: &PgPool,
     code: &str,
@@ -218,18 +246,7 @@ pub async fn insert_location(
 }
 
 pub async fn fetch_location(db: &PgPool, id: Uuid) -> StoreResult<LocationRow> {
-    let rec: (
-        Uuid,
-        String,
-        String,
-        Option<String>,
-        Option<String>,
-        Option<f64>,
-        Option<f64>,
-        Option<i32>,
-        Option<i32>,
-        Option<String>,
-    ) = sqlx::query_as(
+    let rec: LocationRec = sqlx::query_as(
         "SELECT l.id, l.code, l.kind, l.plan::text, l.vendor_name,
                 l.temp_min_c::float8, l.temp_max_c::float8,
                 l.humidity_min_pct, l.humidity_max_pct, p.code
@@ -309,7 +326,11 @@ pub async fn list_items(
     let rows: Vec<ItemTuple> = match (customer_id, state) {
         (Some(cid), Some(st)) => {
             let sql = format!("{base} WHERE i.customer_id = $1 AND i.state = $2::item_state ORDER BY i.created_at DESC");
-            sqlx::query_as(&sql).bind(cid).bind(st).fetch_all(db).await?
+            sqlx::query_as(&sql)
+                .bind(cid)
+                .bind(st)
+                .fetch_all(db)
+                .await?
         }
         (Some(cid), None) => {
             let sql = format!("{base} WHERE i.customer_id = $1 ORDER BY i.created_at DESC");
@@ -443,19 +464,7 @@ pub async fn get_timeline(db: &PgPool, item_id: Uuid) -> StoreResult<Vec<Timelin
         .await?
         .ok_or_else(|| crate::error::StoreError::NotFound("物品不存在".into()))?;
 
-    let rows: Vec<(
-        i32,
-        String,
-        String,
-        String,
-        Option<String>,
-        Option<String>,
-        String,
-        Option<String>,
-        String,
-        String,
-        JsonValue,
-    )> = sqlx::query_as(
+    let rows: Vec<TimelineRec> = sqlx::query_as(
         "SELECT m.seq, m.type::text, m.from_state::text, m.to_state::text,
                 fl.code, tl.code, m.operator, m.note,
                 to_char(m.occurred_at AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS'),

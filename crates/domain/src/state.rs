@@ -187,7 +187,11 @@ mod tests {
     fn 状态字符串与编号唯一() {
         let mut seen = std::collections::HashSet::new();
         for st in ItemState::ALL {
-            assert!(seen.insert(st.as_str()), "重复的状态字符串：{}", st.as_str());
+            assert!(
+                seen.insert(st.as_str()),
+                "重复的状态字符串：{}",
+                st.as_str()
+            );
             assert_eq!(ItemState::parse(st.as_str()), Some(st));
         }
         assert_eq!(seen.len(), 10);
@@ -210,7 +214,10 @@ mod tests {
     /// Lean: transferring_cannot_return
     #[test]
     fn 在途的物品不会直接到已交还() {
-        assert!(!can_transition(ItemState::Transferring, ItemState::Returned));
+        assert!(!can_transition(
+            ItemState::Transferring,
+            ItemState::Returned
+        ));
         assert!(ItemState::Transferring
             .next_states()
             .all(|to| to != ItemState::Returned));

@@ -97,18 +97,12 @@ impl EvidencePolicy {
             return Ok(());
         }
         let have: BTreeSet<EvidenceKind> = provided.iter().copied().collect();
-        let missing: Vec<EvidenceKind> = need
-            .iter()
-            .copied()
-            .filter(|k| !have.contains(k))
-            .collect();
+        let missing: Vec<EvidenceKind> =
+            need.iter().copied().filter(|k| !have.contains(k)).collect();
         if missing.is_empty() {
             Ok(())
         } else {
-            Err(EvidenceGap {
-                to,
-                missing,
-            })
+            Err(EvidenceGap { to, missing })
         }
     }
 }
@@ -150,7 +144,11 @@ mod tests {
     fn 跨城调拨必须有封条照() {
         let two_photos = [EvidenceKind::Photo, EvidenceKind::Photo];
         let gap = EvidencePolicy::check(ItemState::Transferring, &two_photos).unwrap_err();
-        assert_eq!(gap.missing, vec![EvidenceKind::Seal], "两张照片不能冒充封条照");
+        assert_eq!(
+            gap.missing,
+            vec![EvidenceKind::Seal],
+            "两张照片不能冒充封条照"
+        );
     }
 
     #[test]
