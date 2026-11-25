@@ -31,6 +31,9 @@
   .k{font-size:11.5px;letter-spacing:.24em;color:var(--sett);margin-bottom:18px;}
 
   .panel{background:#fff;border:1px solid var(--line);border-radius:6px;padding:26px 28px;}
+  .demo-note{background:var(--sett-soft);border:1px solid #e8d5c8;border-radius:5px;
+    padding:15px 19px;font-size:14px;color:var(--ink2);margin-bottom:18px;line-height:1.8;}
+  .demo-note b{color:var(--sett);}
   .field{margin-bottom:18px;}
   .field label{display:block;font-size:13px;color:var(--ink2);margin-bottom:8px;letter-spacing:.03em;}
   .field input{
@@ -109,6 +112,10 @@
 <section>
   <div class="wrap">
     <div class="k">开始验证</div>
+    <div class="demo-note" id="demoBanner" style="display:none">
+      这是<b>一条示例链</b>：一把古琴从揽收、入库到交还的完整记录，不是你的数据。
+      随便点、随便勾「演示篡改」，看它怎么露馅。
+    </div>
     <div class="panel">
       <div class="field">
         <label for="itemId">物品编号</label>
@@ -155,19 +162,27 @@
 <footer class="wrap">隅存 · 把保管链交还给客户自己核对</footer>
 
 <script src="verify.js"></script>
+<script src="demo-data.js"></script>
 <script>
 (function () {
   'use strict';
   const $ = function (id) { return document.getElementById(id); };
+  // ?demo=1：落地页「看一个真实例子」进来，没后端也能演示例链。
+  const isDemo = new URLSearchParams(location.search).get('demo') === '1';
 
   const STATE_ZH = {
     created: '待揽收', picked: '已取走', in_hot: '热仓在库', transferring: '运输中',
     in_cold: '冷仓在库', returning: '送回中', returned: '已交还',
     damaged: '损坏待定责', lost: '灭失待理赔', disposed: '已处置'
   };
-  const TYPE_ZH = {
-    pickup: '揽收', inbound: '入库', outbound: '出库', transfer: '调拨',
-    return: '送回', handover: '交还', inspect: '验视', seal: '封条', damage: '异常'
+  // 与 migrations 里 movement_type / evidence_type 两个枚举一一对应，漏一个就会漏出英文。
+  const MOVEMENT_ZH = {
+    pickup: '揽收', inbound: '入库', transfer: '调拨',
+    return_request: '申请取回', hand_over: '交还',
+    damage: '损坏', loss: '灭失', dispose: '处置'
+  };
+  const EVIDENCE_ZH = {
+    photo: '照片', signature: '签字', sensor: '传感器', doc: '单据', seal: '封条'
   };
   function zh(map, key) { return map[key] || key; }
   function el(tag, cls, text) {
@@ -231,7 +246,7 @@
       const main = el('div', 'step-main');
 
       const top = el('div', 'step-top');
-      top.appendChild(el('span', 'seq', '第 ' + row.seq + ' 次流转 · ' + zh(TYPE_ZH, row.type)));
+      top.appendChild(el('span', 'seq', '第 ' + row.seq + ' 次流转 · ' + zh(MOVEMENT_ZH, row.type)));
       top.appendChild(el('span', 'flag ' + (r.ok ? 'ok' : 'bad'), r.ok ? '✓ 一致' : '✗ 不一致'));
       main.appendChild(top);
 
@@ -248,7 +263,7 @@
       if (row.note) main.appendChild(el('div', 'hashline', row.note));
 
       (row.evidence || []).forEach(function (evd) {
-        main.appendChild(el('span', 'ev', zh(TYPE_ZH, evd.type) + ' · ' +
+        main.appendChild(el('span', 'ev', zh(EVIDENCE_ZH, evd.type) + ' · ' +
           (evd.note || evd.sha256.slice(0, 12))));
       });
 
@@ -268,40 +283,64 @@
     });
   }
 
-  $('btn').addEventListener('click', async function () {
-    const btn = this;
+  // 演示篡改：只改内存副本，不动服务器。
+  // 必须改「参与哈希」的字段（经手人、备注不参与），这里改终点状态。
+  function applyTamper(timeline) {
+    if (!$('tamper').checked) return timeline;
+    const copy = JSON.parse(JSON.stringify(timeline));
+    copy[Math.min(2, copy.length - 1)].to_state = 'lost';
+    return copy;
+  }
+
+  async function runVerify() {
+    const btn = $('btn');
     const msg = $('msg');
     msg.textContent = '';
     $('result-section').style.display = 'none';
-    const base = cleanBase($('apiBase').value);
-    const input = $('itemId').value.trim();
-    if (!base || !input) { msg.textContent = '请填物品编号和服务地址。'; return; }
-    btn.disabled = true;
-    btn.textContent = '正在重算…';
+
     try {
-      const item = await resolveItem(base, input);
-      let timeline = await getJson(base + '/api/items/' + item.id + '/timeline');
-      if (!Array.isArray(timeline) || timeline.length === 0) {
-        throw new Error('这条物品还没有流转记录');
+      if (isDemo) {
+        const d = window.YUCUN_DEMO;
+        if (!d) throw new Error('示例数据没加载成功');
+        btn.disabled = true;
+        const timeline = applyTamper(d.timeline);
+        const results = await window.YucunVerify.verify(d.item.id, timeline);
+        render(d.item, timeline, results);
+      } else {
+        const base = cleanBase($('apiBase').value);
+        const input = $('itemId').value.trim();
+        if (!base || !input) { msg.textContent = '请填物品编号和服务地址。'; return; }
+        btn.disabled = true;
+        btn.textContent = '正在重算…';
+        const item = await resolveItem(base, input);
+        let timeline = await getJson(base + '/api/items/' + item.id + '/timeline');
+        if (!Array.isArray(timeline) || timeline.length === 0) {
+          throw new Error('这条物品还没有流转记录');
+        }
+        timeline = applyTamper(timeline);
+        if (!window.YucunVerify) throw new Error('验算脚本 verify.js 没加载成功');
+        const results = await window.YucunVerify.verify(item.id, timeline);
+        render(item, timeline, results);
       }
-      if ($('tamper').checked) {
-        // 只改内存里的副本，不动服务器。模拟「有人偷偷改了一条」。
-        timeline = JSON.parse(JSON.stringify(timeline));
-        // 必须改「参与哈希」的字段（经手人、备注不参与），这里改终点状态。
-        const target = Math.min(2, timeline.length - 1);
-        timeline[target].to_state = 'lost';
-      }
-      if (!window.YucunVerify) throw new Error('验算脚本 verify.js 没加载成功');
-      const results = await window.YucunVerify.verify(item.id, timeline);
-      render(item, timeline, results);
       $('result-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
     } catch (e) {
-      msg.textContent = '验证失败：' + (e && e.message ? e.message : String(e));
+      msg.textContent = (isDemo ? '演示失败：' : '验证失败：') + (e && e.message ? e.message : String(e));
     } finally {
       btn.disabled = false;
-      btn.textContent = '验证这条链';
+      btn.textContent = isDemo ? '重新演算一遍' : '验证这条链';
     }
-  });
+  }
+
+  $('btn').addEventListener('click', runVerify);
+
+  if (isDemo) {
+    $('demoBanner').style.display = 'block';
+    Array.prototype.forEach.call(document.querySelectorAll('.field'), function (f) {
+      f.style.display = 'none';
+    });
+    $('btn').textContent = '重新演算一遍';
+    runVerify();
+  }
 })();
 </script>
 </body>
