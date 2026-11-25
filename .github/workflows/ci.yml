@@ -142,11 +142,47 @@ jobs:
           fi
           echo "Lean 规约编译通过且零 sorry"
 
+  # 交付物的最终验证：用仓库自带的 compose 起「镜像 + Postgres」，
+  # 等 healthz 返回 db:true 才算过。这一步同时验证 Dockerfile、迁移脚本、
+  # 服务监听地址——任何一环坏了都会在这里红，而不是等用户部署时才发现。
+  docker:
+    name: docker compose smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: 构建并启动整套服务
+        run: docker compose up -d --build --wait --wait-timeout 120
+      - name: healthz 必须报 db:true
+        shell: bash
+        run: |
+          set -euo pipefail
+          body=$(curl -fsS http://127.0.0.1:3000/healthz)
+          echo "healthz: $body"
+          echo "$body" | grep -q '"db":true'
+          echo "$body" | grep -q '"status":"ok"'
+      - name: 经容器 API 建一个客户（验证迁移已建表）
+        shell: bash
+        run: |
+          set -euo pipefail
+          code=$(curl -s -o /tmp/cust.json -w '%{http_code}' \
+            -X POST http://127.0.0.1:3000/api/customers \
+            -H 'content-type: application/json' \
+            -d '{"name":"CI冒烟","phone":"13900009999"}')
+          echo "HTTP $code · $(cat /tmp/cust.json)"
+          test "$code" = "201"
+      - name: 失败时打日志
+        if: failure()
+        run: docker compose logs --no-color
+      - name: 收尾
+        if: always()
+        run: docker compose down -v
+
   # 一个稳定名字供分支保护引用：加/删 job 时不用改 required checks 列表。
   ci-success:
     name: CI success
     if: always()
-    needs: [fmt, clippy, test, e2e, msrv, docs, lean]
+    needs: [fmt, clippy, test, e2e, msrv, docs, lean, docker]
     runs-on: ubuntu-latest
     steps:
       - name: 任一必需 job 失败或被取消则失败

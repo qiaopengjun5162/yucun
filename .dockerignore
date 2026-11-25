@@ -1,0 +1,14 @@
+target/
+.git/
+.github/
+.workbuddy/
+docs/
+web/
+lean/
+*.olean
+.env
+.env.local
+*.md
+api.http
+Justfile
+.DS_Store

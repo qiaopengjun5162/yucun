@@ -57,15 +57,26 @@ pub fn router(db: Db) -> Router {
         .with_state(db)
 }
 
-async fn healthz(State(db): State<Db>) -> ApiResult<Json<HealthOut>> {
+async fn healthz(State(db): State<Db>) -> Response {
     let db_ok = sqlx::query_scalar::<_, i32>("SELECT 1")
         .fetch_one(&db)
         .await
         .is_ok();
-    Ok(Json(HealthOut {
-        status: "ok",
-        db: db_ok,
-    }))
+    // DB 不通就报 503：容器 healthcheck / 负载均衡据此把实例判为不健康。
+    // 与 main.rs 里「压根连不上库」的降级分支保持同一语义。
+    let status = if db_ok {
+        StatusCode::OK
+    } else {
+        StatusCode::SERVICE_UNAVAILABLE
+    };
+    (
+        status,
+        Json(HealthOut {
+            status: if db_ok { "ok" } else { "degraded" },
+            db: db_ok,
+        }),
+    )
+        .into_response()
 }
 
 async fn create_customer(

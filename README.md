@@ -116,6 +116,17 @@ curl http://127.0.0.1:3000/healthz
 
 装了 [just](https://github.com/casey/just) 的话，`just check` / `just lint` / `just e2e` / `just smoke` 更省事（见 `Justfile`）。
 
+### 一条命令起整套服务（Docker）
+
+```sh
+cp .env.example .env    # 改掉里面的密码（两处要一致）
+docker compose up -d --build
+curl http://127.0.0.1:3000/healthz   # {"status":"ok","db":true}
+```
+
+compose 会起 Postgres 17 + 后端，首次启动**自动建表**（迁移挂在 initdb.d）。
+面向运维的完整说明见 **`docs/deploy.md`**（大白话，可直接转发给能登录服务器的人）。
+
 `tests/e2e.rs` 是一条命令就能跑的完整生命周期测试：建客户 → 建货位 → 建物品 →
 揽收 → 入库 → 调拨冷仓 → 申请取回 → 交还 → 验链 → 时间线 → 筛选 → 终态拒绝。
 它用 `tower::oneshot` 直接打路由，不起端口；数据库连不上就跳过，不阻塞离线开发。
@@ -155,7 +166,11 @@ tests/       schema_matches.rs 状态机对齐 · e2e.rs 完整生命周期端�
 api.http     可直接跑的 API 请求样例
 lean/        Spec.lean 形式化规约（版本由根目录 lean-toolchain 锁定 v4.35.0）
 scripts/     smoke.sql 规矩冒烟 · check-all.sh 提交前一键自检
-.github/     CI（fmt/clippy/test/e2e+Postgres/msrv/docs/lean）· 安全审计 · dependabot · 模板
+docs/        架构论证 · 品牌/定价/MVP · deploy.md 部署说明（大白话）
+.github/     CI（fmt/clippy/test/e2e+Postgres/msrv/docs/lean/docker）· 安全审计 · dependabot · 模板
+Dockerfile   多阶段构建，非 root 运行，带 healthcheck
+docker-compose.yml  Postgres 17 + 后端，首次启动自动建表
+.env.example 部署配置样例（改密码即可用）
 Justfile     常用命令速查
 lean-toolchain  Lean 版本锁定，避免 CI 漂移
 ```
@@ -166,7 +181,7 @@ lean-toolchain  Lean 版本锁定，避免 CI 漂移
 
 | 配置 | 作用 |
 |---|---|
-| `.github/workflows/ci.yml` | 每个 PR/push 跑 fmt、clippy(`-D warnings`)、离线测试、**真 Postgres e2e**、MSRV 1.80、rustdoc、Lean 零 sorry；末尾 `ci-success` 一个稳定名字供分支保护 |
+| `.github/workflows/ci.yml` | 每个 PR/push 跑 fmt、clippy(`-D warnings`)、离线测试、**真 Postgres e2e**、MSRV 1.80、rustdoc、Lean 零 sorry、**docker compose 冒烟**；末尾 `ci-success` 一个稳定名字供分支保护 |
 | `.github/workflows/audit.yml` | 每周 + 依赖变更时跑 RustSec 漏洞审计 |
 | `.github/dependabot.yml` | 每周分组更新 cargo / GitHub Actions |
 | `.github/CODEOWNERS` | domain / lean / migrations 等口径敏感文件强制过目 |

@@ -1,0 +1,38 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-yucun}
+      POSTGRES_USER: ${POSTGRES_USER:-yucun}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-yucun_dev}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      # 首次启动、数据卷为空时，官方镜像会自动执行这里的 SQL 建表。
+      # 卷已存在则跳过——迁移不会在每次重启时重复跑。
+      - ./migrations/0001_init.sql:/docker-entrypoint-initdb.d/0001_init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-yucun} -d ${POSTGRES_DB:-yucun}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  yucun:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: yucun:local
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      # host 用服务名 postgres；密码与上面 POSTGRES_PASSWORD 保持一致。
+      DATABASE_URL: ${DATABASE_URL:-postgres://yucun:yucun_dev@postgres:5432/yucun}
+      BIND_ADDR: 0.0.0.0:3000
+      RUST_LOG: ${RUST_LOG:-info}
+    ports:
+      - "${YUCUN_PORT:-3000}:3000"
+
+volumes:
+  postgres-data:
