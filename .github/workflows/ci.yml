@@ -55,6 +55,11 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - run: cargo test --workspace --locked
+      # 客户自验页的算法不能与数据库漂移：用真实链样本逐条复算。
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: node web/verify.test.js
 
   # 真正的端到端：起一个 Postgres，跑完整生命周期（下单→揽收→入库→调拨→取回→验链），
   # 外加四条拒绝路径。单元测试替代不了这条——它验证"服务+数据库+触发器"真的串得起来。

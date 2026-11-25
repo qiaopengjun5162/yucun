@@ -35,6 +35,8 @@ type TimelineRec = (
     String,
     String,
     JsonValue,
+    Option<Uuid>,
+    i64,
 );
 
 // ── 数据结构（数据访问结果，与 api 的 DTO 解耦）─────────────────────────
@@ -95,6 +97,10 @@ pub struct TimelineRow {
     pub operator: String,
     pub note: Option<String>,
     pub occurred_at: String,
+    /// 毫秒时间戳——重算哈希要用它，只给「年-月-日」的展示串不够。
+    pub occurred_at_ms: i64,
+    /// 货位的 uuid——哈希里放的是 id，不是给用户看的货位编号。
+    pub to_location_id: Option<Uuid>,
     pub hash: String,
     pub evidence: Vec<EvidenceRow>,
 }
@@ -477,7 +483,9 @@ pub async fn get_timeline(db: &PgPool, item_id: Uuid) -> StoreResult<Vec<Timelin
                                             'YYYY-MM-DD HH24:MI:SS')
                    ) ORDER BY e.captured_at, e.sha256)
                    FROM evidence e WHERE e.movement_id = m.id),
-                  '[]'::jsonb)
+                  '[]'::jsonb),
+                m.to_location,
+                (floor(extract(epoch from m.occurred_at) * 1000))::bigint
          FROM movement m
          LEFT JOIN location fl ON fl.id = m.from_location
          LEFT JOIN location tl ON tl.id = m.to_location
@@ -500,6 +508,8 @@ pub async fn get_timeline(db: &PgPool, item_id: Uuid) -> StoreResult<Vec<Timelin
             operator: r.6,
             note: r.7,
             occurred_at: r.8,
+            occurred_at_ms: r.12,
+            to_location_id: r.11,
             hash: r.9,
             evidence,
         });

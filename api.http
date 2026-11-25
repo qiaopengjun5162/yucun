@@ -74,3 +74,9 @@ GET http://127.0.0.1:3000/api/items/{ITEM_ID}
 GET http://127.0.0.1:3000/api/items
 GET http://127.0.0.1:3000/api/items?customer_id=2f50832f-5452-41dc-901f-fb31d711f89c
 GET http://127.0.0.1:3000/api/items?state=in_hot
+
+### 客户自验页 web/verify.html 用的接口
+# 时间线每条现在返回 occurred_at_ms 与 to_location_id，
+# 浏览器据此用与数据库相同的算法重算 hash，逐条比对。
+# 只读接口带 CORS 头，自验页放任意域名都能读取；写接口不开放跨域。
+GET http://127.0.0.1:3000/api/items/{ITEM_ID}/timeline

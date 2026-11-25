@@ -5,8 +5,9 @@
 
 mod dto;
 
-use axum::extract::{Path, Query, State};
-use axum::http::StatusCode;
+use axum::extract::{Path, Query, Request, State};
+use axum::http::{header, HeaderValue, Method, StatusCode};
+use axum::middleware::Next;
 use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
 use axum::{Json, Router};
@@ -54,7 +55,27 @@ pub fn router(db: Db) -> Router {
         .route("/api/items/{id}/transitions", post(create_transition))
         .route("/api/items/{id}/chain", get(verify_chain))
         .route("/api/items/{id}/timeline", get(get_timeline))
+        // 只读接口允许浏览器跨域读取：客户把 verify.html 放任意地方都能自验。
+        // 只对 GET / OPTIONS 放行，写接口仍需同源，不给跨站写入留口子。
+        .layer(axum::middleware::from_fn(cors_reads_only))
         .with_state(db)
+}
+
+/// 给读取请求加 CORS 头；写请求（POST 等）不加，浏览器跨站写会被拦住。
+async fn cors_reads_only(request: Request, next: Next) -> Response {
+    let method = request.method().clone();
+    let mut response = next.run(request).await;
+    if method == Method::GET || method == Method::OPTIONS {
+        response.headers_mut().insert(
+            header::ACCESS_CONTROL_ALLOW_ORIGIN,
+            HeaderValue::from_static("*"),
+        );
+        response.headers_mut().insert(
+            header::ACCESS_CONTROL_ALLOW_METHODS,
+            HeaderValue::from_static("GET, OPTIONS"),
+        );
+    }
+    response
 }
 
 async fn healthz(State(db): State<Db>) -> Response {
