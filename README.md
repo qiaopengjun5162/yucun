@@ -175,8 +175,8 @@ src/         lib.rs 兼容层 re-export · main.rs 服务入口
 tests/       schema_matches.rs 状态机对齐 · e2e.rs 完整生命周期端到端测试
 api.http     可直接跑的 API 请求样例
 lean/        Spec.lean 形式化规约（版本由根目录 lean-toolchain 锁定 v4.35.0）
-scripts/     smoke.sql 规矩冒烟 · check-all.sh 提交前一键自检
-docs/        架构论证 · 品牌/定价/MVP · deploy.md 部署说明（大白话）
+scripts/     smoke.sql 规矩冒烟 · check-all.sh 代码自检 · fill-wechat.js 文案同步 · release-check.js 发布体检
+docs/        架构论证 · 品牌/定价/MVP · deploy.md 部署 · go-to-market.md 获客文案
 .github/     CI（fmt/clippy/test/e2e+Postgres/msrv/docs/lean/docker）· 安全审计 · dependabot · 模板
 Dockerfile   多阶段构建，非 root 运行，带 healthcheck
 docker-compose.yml  Postgres 17 + 后端，首次启动自动建表
@@ -205,6 +205,9 @@ lean-toolchain  Lean 版本锁定，避免 CI 漂移
 ## 决定点
 
 后端已经写完了，所以原来的卡口要改：**现在卡的是获客，不是代码**。
+
+**发布前按顺序做三件事**：改 `web/config.js` 的 `WECHAT_ID` → 跑 `node scripts/fill-wechat.js`
+同步文案 → 跑 `node scripts/release-check.js`，四项全绿才发。各一分钟，漏任何一步客户都加不到你。
 
 两周内只看一个数：**私聊问价人数**（落地页发进 5 个群 + 2 个平台）。
 **发什么、怎么发、怎么接话、怎么判断——全在 `docs/go-to-market.md`，直接复制就能用。**

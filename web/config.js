@@ -1,8 +1,10 @@
 /*
  * 隅存 · 发布前唯一需要改的文件。
  *
- * 发布步骤只有一件事：把下面 WECHAT_ID 改成你的真实微信号，然后上传 web/ 目录。
- * 其余文案都从这份配置读取，不要再回到 index.html 里翻着改。
+ * 发布步骤：把下面 WECHAT_ID 改成真实微信号 → 跑 node scripts/fill-wechat.js 同步
+ * 获客文案 → 跑 node scripts/release-check.js 体检 → 全绿后上传 web/ 目录。
+ * 落地页文案都从这份配置读取，不用回 index.html 里翻着改；
+ * 但 docs/go-to-market.md 是静态文档，必须靠同步脚本填同一个号。
  *
  * 注意：这里写的 qpj_yucun 是占位符。带着它上线 = 客户加不到你，等于白发。
  */
