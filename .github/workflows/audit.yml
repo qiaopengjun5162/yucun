@@ -33,3 +33,11 @@ jobs:
       - uses: rustsec/audit-check@v2
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
+          # 两条公告均来自 sqlx 的可选 feature，本项目未启用（全 target 下
+          # cargo tree -i 查不到，不在构建图里，运行时不可达）：
+          # - RUSTSEC-2026-0459 libsqlite3-sys ← sqlx-sqlite（我们只用 postgres）
+          # - RUSTSEC-2023-0071 rsa ← sqlx-postgres 的 SCRAM 可选依赖（未启用）
+          # 修复版分别要求 Rust 1.88 / 抬高依赖，与 Cargo.toml 的 MSRV 1.80
+          # 承诺冲突，故按「不可达」忽略。若将来启用 sqlite 或 MSRV 升级到
+          # >=1.88，必须删掉对应条目重新审计。
+          ignore: "RUSTSEC-2026-0459,RUSTSEC-2023-0071"

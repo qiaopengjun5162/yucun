@@ -16,3 +16,9 @@ updates:
     groups:
       actions:
         patterns: ["*"]
+    # dtolnay/rust-toolchain 的 tag 就是 Rust 版本号本身（@1.80.0 = MSRV 1.80），
+    # 不是可升级的 action 版本。让它自动升级会把 MSRV 检查悄悄改成检查 1.120，
+    # 既失去意义又会因工具链下载失败把 CI 搞红。MSRV 变更只能随 Cargo.toml
+    # 的 rust-version 一起人工改。
+    ignore:
+      - dependency-name: "dtolnay/rust-toolchain"
