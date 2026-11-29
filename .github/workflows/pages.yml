@@ -1,0 +1,64 @@
+name: Deploy landing page
+
+# 把 web/ 自动发到 GitHub Pages。关键是一道安检门：
+# 微信号还是占位符（qpj_yucun）时直接跳过上线——发出去的页面客户加不到你，
+# 比不上线更糟。发布体检全绿才部署，所以你给我真实号之前，公网不会出现半成品。
+on:
+  push:
+    branches: [master, main]
+    paths:
+      - "web/**"
+      - "docs/go-to-market.md"
+      - "scripts/release-check.js"
+      - "scripts/fill-wechat.js"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# 同一分支多次 push 不互相取消；Pages 部署本身串行更稳。
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  gate:
+    name: 发布前体检（占位符不上线）
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      ready: ${{ steps.check.outputs.ready }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - id: check
+        name: 跑 release-check.js
+        run: |
+          if node scripts/release-check.js; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::发布体检没过，本次跳过上线（占位符微信号上线 = 客户加不到你）"
+          fi
+
+  deploy:
+    needs: gate
+    if: needs.gate.outputs.ready == 'true'
+    name: 上传 web/ 到 Pages
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web
+      - id: deployment
+        uses: actions/deploy-pages@v4
