@@ -126,6 +126,25 @@ curl http://127.0.0.1:3000/healthz
 
 装了 [just](https://github.com/casey/just) 的话，`just check` / `just lint` / `just e2e` / `just smoke` 更省事（见 `Justfile`）。
 
+### 提交前自动关卡（借鉴 tyrchen/rust-lib-template）
+
+```sh
+brew install pre-commit typos       # 一次性安装
+pre-commit install                  # 在本仓库启用，之后每次 git commit 自动检查
+```
+
+钩子会在提交前查 YAML 语法、合并冲突标记、尾随空格、英文拼写、rustfmt——把低级错误
+挡在 CI 之前。CI 里也有对应的 `hygiene` job，不装这些工具也能在远程拦住。
+
+### 迁移可逆
+
+`migrations/0001_init.sql` 配了 `0001_init.down.sql`（借鉴 tyrchen/reservation 的 up/down 配对）。
+`scripts/check-migrations.sh` 会在一次性库上跑 up → down → 确认对象归零，已接进
+`check-all.sh` 和 CI 的 e2e job——以后改了 schema 忘了同步 down 会立刻暴露。
+
+架构决策记录在 `rfcs/`（沿用 reservation 的 RFC 模板）：0001 讲保管链为什么这样设计，
+0002 明确记录不碰链/ZKP/量子的理由，免得反复摇摆。
+
 ### 一条命令起整套服务（Docker）
 
 ```sh
@@ -163,9 +182,11 @@ compose 会起 Postgres 17 + 后端，首次启动**自动建表**（迁移挂�
 
 ```
 web/         落地页 index.html + 客户自验页 verify.html + 验算逻辑 verify.js 与回归测试
-docs/        架构设计 architecture.html · 价目表 · 品牌文案 · MVP 规格
-migrations/  0001_init.sql —— 四张表、状态机、哈希链、三条铁律
-scripts/     smoke.sql —— 把规矩跑一遍，证明拦得住
+docs/        架构论证 · 品牌/定价/MVP · deploy.md 部署 · go-to-market.md 获客文案
+rfcs/        架构决策记录（借鉴 tyrchen/reservation）：0001 保管链 · 0002 明确不做的事
+migrations/  0001_init.sql 建表 + 0001_init.down.sql 回滚（配对，见 scripts/check-migrations.sh）
+scripts/     smoke.sql 规矩冒烟 · check-all.sh 提交前 9 步自检 · check-migrations.sh 迁移可逆
+             fill-wechat.js 文案同步 · release-check.js 发布体检
 crates/
   domain/   状态机 · 封条 · 证据策略 · 哈希链（纯逻辑，零依赖）
   app/      用例编排（下单/揽收/入库/调拨/取回）
@@ -175,9 +196,10 @@ src/         lib.rs 兼容层 re-export · main.rs 服务入口
 tests/       schema_matches.rs 状态机对齐 · e2e.rs 完整生命周期端到端测试
 api.http     可直接跑的 API 请求样例
 lean/        Spec.lean 形式化规约（版本由根目录 lean-toolchain 锁定 v4.35.0）
-scripts/     smoke.sql 规矩冒烟 · check-all.sh 代码自检 · fill-wechat.js 文案同步 · release-check.js 发布体检
-docs/        架构论证 · 品牌/定价/MVP · deploy.md 部署 · go-to-market.md 获客文案
-.github/     CI（fmt/clippy/test/e2e+Postgres/msrv/docs/lean/docker）· 安全审计 · dependabot · 模板
+.cargo/      config.toml 锁定依赖解析兼容 MSRV 1.80，防 Dependabot 漂移
+.github/     CI（fmt/clippy/hygiene/test/e2e+Postgres/迁移可逆/msrv/docs/lean/docker）· 安全审计 · dependabot · 模板
+.pre-commit-config.yaml  提交前自动查 YAML/冲突标记/typo（借鉴 tyrchen/rust-lib-template）
+_typos.toml  拼写检查配置
 Dockerfile   多阶段构建，非 root 运行，带 healthcheck
 docker-compose.yml  Postgres 17 + 后端，首次启动自动建表
 .env.example 部署配置样例（改密码即可用）

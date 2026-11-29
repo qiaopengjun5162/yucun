@@ -1,0 +1,7 @@
+# 拼写检查配置，借鉴 tyrchen/rust-lib-template 的同名文件。
+# typos 只查英文单词，中文正文不受影响。
+[default.extend-words]
+
+[files]
+# Cargo.lock 是生成的依赖清单，fixture/demo 数据里的哈希与编号不是自然语言。
+extend-exclude = ["Cargo.lock", "web/fixture.json", "web/demo-data.js"]

@@ -1,0 +1,38 @@
+# 提交前的自动关卡，借鉴 tyrchen/rust-lib-template。
+# 装一次 `pre-commit install` 后，每次 git commit 会自动跑下面这些检查。
+# 目的：把「YAML 写坏、留了合并冲突标记、尾随空格、拼写错」这类低级问题
+# 挡在提交之前，而不是等 CI 红了再回头修。
+fail_fast: false
+default_install_hook_types: [pre-commit, commit-msg]
+default_stages: [pre-commit, manual]
+
+repos:
+  # 通用文件卫生：这几个正是我们之前手工踩过的坑。
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-yaml          # YAML 语法（CI / compose 配错过）
+      - id: check-merge-conflict
+      - id: check-case-conflict
+      - id: check-symlinks
+      - id: end-of-file-fixer
+      - id: mixed-line-ending
+      - id: trailing-whitespace
+
+  # 本地工具：不联网、不新增 Rust 依赖，速度优先。
+  - repo: local
+    hooks:
+      - id: typos
+        name: typos
+        description: 检查中英文文档里的英文拼写错误
+        entry: typos
+        language: system
+        pass_filenames: false
+
+      - id: cargo-fmt
+        name: cargo fmt
+        description: Rust 代码格式
+        entry: cargo fmt --all -- --check
+        language: system
+        files: \.rs$
+        pass_filenames: false

@@ -44,6 +44,33 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
 
+  # 提交 hygiene：YAML 语法 + 英文拼写。借鉴 tyrchen/rust-lib-template，
+  # 把低级错误挡在合并前，而不是等人工 review 才发现。
+  hygiene:
+    name: yaml + typos
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: 校验所有 YAML 语法
+        run: |
+          python3 - <<'PY'
+          import glob, sys
+          try:
+              import yaml
+          except ImportError:
+              print("PyYAML 不可用，跳过（CI runner 通常自带）")
+              sys.exit(0)
+          files = glob.glob(".github/**/*.yml", recursive=True) + ["docker-compose.yml", ".pre-commit-config.yaml"]
+          for f in files:
+              with open(f) as fh:
+                  yaml.safe_load(fh)
+              print("OK", f)
+          PY
+      - uses: crate-ci/typos@master
+        with:
+          config: _typos.toml
+
   # 纯逻辑测试，不需要数据库：domain 25 项 + app/store/api/根 crate。
   # e2e.rs 检测到没有 DATABASE_URL 会自动跳过，所以这里必然是绿的。
   test:
@@ -94,6 +121,9 @@ jobs:
       # 这里用 --exact 精确点名，少跑一个字都要失败，防止"跑了个寂寞"。
       - name: 完整生命周期（含四条拒绝路径）
         run: cargo test --test e2e --locked 完整生命周期 -- --exact --nocapture
+      # 借鉴 tyrchen/reservation 的 up/down 配对：改了 schema 忘了同步 down 会在这里暴露。
+      - name: 迁移可逆（up → down → 对象归零）
+        run: ./scripts/check-migrations.sh
 
   msrv:
     name: msrv (1.80)
@@ -187,7 +217,7 @@ jobs:
   ci-success:
     name: CI success
     if: always()
-    needs: [fmt, clippy, test, e2e, msrv, docs, lean, docker]
+    needs: [fmt, clippy, hygiene, test, e2e, msrv, docs, lean, docker]
     runs-on: ubuntu-latest
     steps:
       - name: 任一必需 job 失败或被取消则失败
