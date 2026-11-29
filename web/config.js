@@ -10,7 +10,7 @@
  */
 window.YUCUN_CONFIG = {
   // 客户加你微信时搜的号。必改。
-  WECHAT_ID: 'qpj_yucun',
+  WECHAT_ID: 'qpj4812701762',
 
   // 服务范围一句话，出现在页脚。
   SERVICE_AREA: '服务上海及周边，仓在连云港 · 上门揽收范围以微信确认为准',
