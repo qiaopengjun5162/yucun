@@ -124,6 +124,11 @@ DATABASE_URL=postgres://yucun@127.0.0.1:55432/yucun_dev cargo run
 curl http://127.0.0.1:3000/healthz
 ```
 
+> ⚠️ **安全边界**：当前 API **全部接口无鉴权**（写接口也是裸的），阶段 0 只在本机/内网跑。
+> **不要把 3000 端口暴露公网**，公网只发布 `web/` 静态页。
+> 阶段 1 接小程序前必须先补身份绑定（见 `rfcs/0003-api-auth-boundary.md`），
+> 否则任何人拿到编号就能查别人的链、甚至改状态。
+
 装了 [just](https://github.com/casey/just) 的话，`just check` / `just lint` / `just e2e` / `just smoke` 更省事（见 `Justfile`）。
 
 ### 提交前自动关卡（借鉴 tyrchen/rust-lib-template）
