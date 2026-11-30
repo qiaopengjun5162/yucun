@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>隅存 · 发群操作台</title>
+<style>
+  :root{
+    --bg:#f6f7f9; --card:#fff; --ink:#1f2328; --muted:#6b7280;
+    --line:#e5e7eb; --accent:#2563eb; --accent-soft:#eff4ff;
+    --warm:#b45309; --warm-soft:#fff7ed; --ok:#15803d;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:15px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;}
+  .wrap{max-width:820px;margin:0 auto;padding:28px 18px 60px}
+  header h1{font-size:24px;margin:0 0 6px}
+  header p{margin:0 0 20px;color:var(--muted)}
+  .hero{background:var(--accent-soft);border:1px solid #dbe6ff;border-radius:14px;
+    padding:18px 20px;margin-bottom:26px}
+  .hero .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:8px 0}
+  .hero .label{font-size:13px;color:var(--muted);min-width:56px}
+  .hero code{background:#fff;border:1px solid var(--line);border-radius:7px;
+    padding:5px 9px;font-size:13px;word-break:break-all;flex:1;min-width:200px}
+  button{font:inherit;cursor:pointer;border:1px solid var(--accent);color:#fff;
+    background:var(--accent);border-radius:8px;padding:7px 14px;white-space:nowrap}
+  button:hover{filter:brightness(1.06)}
+  button.ghost{background:#fff;color:var(--accent)}
+  button.done{background:var(--ok);border-color:var(--ok)}
+  .tip{background:var(--warm-soft);border:1px solid #fed7aa;color:var(--warm);
+    border-radius:10px;padding:12px 16px;font-size:14px;margin-bottom:26px}
+  h2{font-size:17px;margin:30px 0 12px;padding-bottom:8px;border-bottom:2px solid var(--line)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;
+    padding:16px 18px;margin-bottom:14px}
+  .card .head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
+  .card .title{font-weight:600;font-size:15px}
+  .card .hint{font-size:12px;color:var(--muted);font-weight:400;margin-left:6px}
+  pre{white-space:pre-wrap;word-break:break-word;font:14px/1.7 inherit;margin:0 0 12px;
+    background:#fafbfc;border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+  .faq pre{background:#fff}
+  footer{margin-top:34px;padding:16px 18px;background:#fff;border:1px solid var(--line);
+    border-radius:12px;color:var(--muted);font-size:14px}
+  footer b{color:var(--ink)}
+  .small{font-size:12px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>隅存 · 发群操作台</h1>
+    <p>点「复制」→ 粘到群里。文案已带上落地页链接和微信号，不用手动改。</p>
+  </header>
+
+  <div class="hero">
+    <div class="row"><span class="label">落地页</span><code id="landing">https://qiaopengjun5162.github.io/yucun/</code>
+      <button class="ghost" data-copy="landing">复制链接</button></div>
+    <div class="row"><span class="label">微信号</span><code id="wechat">qpj4812701762</code>
+      <button class="ghost" data-copy="wechat">复制号</button></div>
+  </div>
+
+  <div class="tip">
+    <b>发群纪律</b>：5 个群各发一段（别群发一模一样的话），朋友圈只发一次。
+    两周内<b>别看阅读量，只看私聊问价人数</b>。有人来问先按最下面 FAQ 接话，
+    <b>第一天不谈付款</b>，先问清他要存什么。
+  </div>
+
+  <h2>一、微信群（5 段，各发各的）</h2>
+  <div id="groups"></div>
+
+  <h2>二、公开平台（2 段）</h2>
+  <div id="platforms"></div>
+
+  <h2>三、有人来问 · 一键复制回话</h2>
+  <div id="faqs"></div>
+
+  <footer>
+    <b>两周后只看这一个数</b>：私聊问价人数。<br>
+    ≥5 人且 ≥2 人问「怎么付钱」→ 接小程序；3–4 人 → 改文案再发两周；&lt;3 人 → 换品类，别换技术栈。<br>
+    <span class="small">本页是本地工具，不会公开。文案详情见 docs/go-to-market.md。</span>
+  </footer>
+</div>
+
+<script>
+  const LANDING = 'https://qiaopengjun5162.github.io/yucun/';
+  const LINK_LINE = '\n\n详情页（能看、能自己验保管链）：' + LANDING;
+
+  const groups = [
+    {
+      title: '群 1 · 古琴 / 乐器圈',
+      hint: '痛点最硬，优先发',
+      text: '问个事：有没有琴友遇到过「搬家/换城市，琴没地方放」的？\n\n' +
+        '我在做一个小服务叫「隅存」，专门长期寄存古琴这类不能磕碰的东西：\n' +
+        '按月付费，上门取，恒温恒湿仓，每次取放都拍照留痕、封条编号，\n' +
+        '而且每一条记录你都能自己用浏览器验一遍有没有被改过。\n\n' +
+        '价格先说清楚：恒温位 2㎡ 299/月，上门揽收 199/次。\n' +
+        '首批 5 位，首月不收存储费。\n\n' +
+        '不是广告，是想验证有没有人真的需要。有的话加微信聊聊：qpj4812701762'
+    },
+    {
+      title: '群 2 · 藏书 / 手稿 / 文玩圈',
+      hint: '主打隐私位',
+      text: '有没有人跟我一样，书和旧物越攒越多，搬家时最头疼？\n\n' +
+        '做个小服务「隅存」：长期寄存，按月付费，上门取送。\n' +
+        '隐私位 2㎡ 165/月——这类东西我们验视但不登记明细，系统里不写你存的是什么。\n' +
+        '每条流转记录带指纹，你自己能验有没有被动过。\n\n' +
+        '首批 5 位，首月不收存储费。想了解的加微信：qpj4812701762'
+    },
+    {
+      title: '群 3 · 租房 / 换城市 / 不买房人群',
+      hint: '受众最广',
+      text: '一个问题：你有没有那种「带不走又扔不掉」的东西？\n' +
+        '旧照片、纪念物、换季衣服、爸妈给的老物件……\n\n' +
+        '我在试一个叫「隅存」的服务：帮你长期存着，按月付费，\n' +
+        '标准位 2㎡ 129/月，上门取 199/次。放一年还能转去更便宜的长期位。\n\n' +
+        '现在只招首批 5 位试一下，首月不收存储费。\n' +
+        '有兴趣加微信说你要存啥就行：qpj4812701762'
+    },
+    {
+      title: '群 4 · 摄影器材 / 黑胶 / 手办圈',
+      hint: '备选品类，测需求用',
+      text: '做个小调查：你们这类装备，长期不用的一般放哪？\n' +
+        '我在试「隅存」——恒温防潮仓，按月寄存，上门取送，全程拍照留痕。\n' +
+        '恒温位 299/月。如果这类需求多，我就把这个品类做深。\n\n' +
+        '加微信聊聊：qpj4812701762'
+    },
+    {
+      title: '群 5 · 朋友圈',
+      hint: '不刷屏，只发一次',
+      text: '最近在做一个小服务「隅存」：给常换城市、东西没地方放的人，\n' +
+        '提供按月付费的长期寄存，上门取送，恒温防潮，全程留痕可自验。\n\n' +
+        '首批 5 位，首月不收存储费。\n' +
+        '不是为了卖东西，是想验证这个需求到底有多真。\n' +
+        '有兴趣私聊我：qpj4812701762'
+    }
+  ];
+
+  const platforms = [
+    {
+      title: '平台 1 · 小红书',
+      hint: '标题 + 正文',
+      text: '标题：不买房的人，你的东西放哪？我做了个「寄存空间」\n\n' +
+        '正文：\n' +
+        '换过几次城市就知道，最累的不是搬东西，是那些带不走又舍不得扔的。\n' +
+        '一把琴、几箱书、一箱老照片。\n\n' +
+        '我在做一个叫「隅存」的小服务：\n' +
+        '· 按月付费，2㎡ 129 起\n' +
+        '· 上门取送，不用自己搬\n' +
+        '· 恒温防潮，古琴这类也能放\n' +
+        '· 每次取放拍照留痕，封条编号，记录你自己能验有没有被改\n\n' +
+        '首批 5 位，首月不收存储费。想了解私我。'
+    },
+    {
+      title: '平台 2 · 即刻 / 豆瓣小组',
+      hint: '独立开发日志口吻',
+      text: '【独立开发日志】我在做一个「个人物品长期寄存」的小服务。\n\n' +
+        '起因是自己换城市，东西没地方放。做法：\n' +
+        '· 标准位 129/月、隐私位 165/月（不登记明细）、恒温位 299/月\n' +
+        '· 揽收/归还各 199 次，运输单独算，不打包进月费\n' +
+        '· 技术上一个有点意思的点：每条流转的哈希环环相扣，\n' +
+        '  客户用浏览器就能自己验整条链有没有被篡改，页面写在 web/verify.js\n\n' +
+        '现在阶段 0，只想验证有没有人付钱。有兴趣私聊。'
+    }
+  ];
+
+  const faqs = [
+    ['Q：多少钱？', '标准位 129/月，隐私位 165/月（不登记你存的是什么），恒温位 299/月。揽收和归还各 199/次，运输单独算、不打包进月费。年付含一次揽收。先别急着定，说说你要存什么、存多久，我帮你算哪个划算。'],
+    ['Q：我的东西会翻吗？隐私怎么办？', '按规矩要验视，但我们验视后不登记明细——系统里不会写你存的是什么。隐私位就是为这个设计的。照片、封条号这些留的是「有没有被动过」的证据，不是你物品的内容清单。'],
+    ['Q：怎么保证不被掉包？', '每件一封条号，每次取放拍照，记录算成一串指纹环环相扣。你把物品编号填进自验页，用自己浏览器重算一遍，对不上就说明记录被动过。页面和算法都是公开的，不用信我。'],
+    ['Q：仓在哪？远不远？', '仓在连云港，服务上海及周边，上门揽收范围以微信确认为准。长期存（一年以上）会调到成本更低的冷仓位，取件要提前五天预约——这一点先说清楚。'],
+    ['Q：万一丢了/坏了呢？', '有基础保险 5 万。具体的保额和免责范围我现在还在定，首批客户我会当面讲清楚，不藏着。'],
+    ['Q：现在就能签吗？', '现在还在阶段 0，先手工跑前 3 单，手机拍照 + 表格 + 手写收据，不用你填复杂表格。觉得靠谱我们再定正式流程。']
+  ];
+
+  function renderList(mount, items, withLink) {
+    const el = document.getElementById(mount);
+    items.forEach(function (it) {
+      const full = withLink ? it.text + LINK_LINE : it.text;
+      const card = document.createElement('div');
+      card.className = 'card' + (mount === 'faqs' ? ' faq' : '');
+      const head = document.createElement('div');
+      head.className = 'head';
+      const title = document.createElement('div');
+      title.className = 'title';
+      title.textContent = it.title;
+      if (it.hint) {
+        const hint = document.createElement('span');
+        hint.className = 'hint';
+        hint.textContent = it.hint;
+        title.appendChild(hint);
+      }
+      const btn = document.createElement('button');
+      btn.textContent = '复制';
+      btn.addEventListener('click', function () { copyText(full, btn); });
+      head.appendChild(title);
+      head.appendChild(btn);
+      const pre = document.createElement('pre');
+      pre.textContent = full;
+      card.appendChild(head);
+      card.appendChild(pre);
+      el.appendChild(card);
+    });
+  }
+
+  renderList('groups', groups, true);
+  renderList('platforms', platforms, true);
+  renderList('faqs', faqs.map(function (f) { return { title: f[0], text: f[1] }; }), false);
+
+  function copyText(text, btn) {
+    function done() {
+      const old = btn.textContent;
+      btn.textContent = '✓ 已复制';
+      btn.classList.add('done');
+      setTimeout(function () { btn.textContent = old; btn.classList.remove('done'); }, 1500);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(fallback);
+    } else {
+      fallback();
+    }
+    function fallback() {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); done(); }
+      catch (e) { alert('复制失败，请手动选中文字复制'); }
+      document.body.removeChild(ta);
+    }
+  }
+
+  document.querySelectorAll('[data-copy]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      copyText(document.getElementById(btn.getAttribute('data-copy')).textContent, btn);
+    });
+  });
+</script>
+</body>
+</html>
